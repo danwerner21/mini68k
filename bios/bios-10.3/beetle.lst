@@ -1,0 +1,213 @@
+68K GAS  beetle.s 			page 1
+
+
+   1               	/* beetle.s --	assembly language interface for the debugger  */
+   2               	/*
+   3               		Copyright (C) 2011,2012 John R. Coffman.
+   4               		Licensed for hobbyist use on the N8VEM baby M68k CPU board.
+   5               	***********************************************************************
+   6               	
+   7               	    This program is free software: you can redistribute it and/or modify
+   8               	    it under the terms of the GNU General Public License as published by
+   9               	    the Free Software Foundation, either version 3 of the License, or
+  10               	    (at your option) any later version.
+  11               	
+  12               	    This program is distributed in the hope that it will be useful,
+  13               	    but WITHOUT ANY WARRANTY; without even the implied warranty of
+  14               	    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  15               	    GNU General Public License for more details.
+  16               	
+  17               	    You should have received a copy of the GNU General Public License
+  18               	    in the file COPYING in the distribution directory along with this
+  19               	    program.  If not, see <http://www.gnu.org/licenses/>.
+  20               	
+  21               	**********************************************************************/
+  22               	
+  23               		.globl	state
+  24               		.globl	s_trap_no, s_sr, s_frame, s_pc, s_usp, s_ssp
+  25               	.if CPU>68010
+  26               		.globl	s_isp, s_msp
+  27               	.endif
+  28               	.if !RETAIL
+  29               		.globl	breakpoint
+  30               		.globl	Trace
+  31               		.globl	Go
+  32               		.globl	do_debug	/* call from main68 command processor */
+  33               	.endif
+  34               	
+  35               		.bss
+  36               	/* array that holds the machine state; see 'debug.h' */
+  37               	state:
+  38 0000 0000 0000 	s_d:	.ds.l	8	/* 8 data registers */
+  38      0000 0000 
+  38      0000 0000 
+  38      0000 0000 
+  38      0000 0000 
+  39 0020 0000 0000 	s_a:	.ds.l	8	/* 7 address registers */
+  39      0000 0000 
+  39      0000 0000 
+  39      0000 0000 
+  39      0000 0000 
+  40               	/*s_a7:	.ds.l	1	/* add a[7] SSP after exception frame is pushed */
+  41               	
+  42 0040 0000 0000 	s_ssp:	.ds.l	1	/* s_a[7] and SSP (MSP) are kept separate */
+  43 0044 0000 0000 	s_usp:	.ds.l	1	/* the User Stack Pointer, USP */
+  44 0048 0000 0000 	s_pc:	.ds.l	1	/* program counter (next instruction) */
+  45 004c 0000      	s_frame: .ds.w	1	/* stack frame type (should be zero) */
+  46 004e 0000      	s_sr:	.ds.w	1	/* SR -- status register (full) */
+  47               	.if CPU>68010
+  48               	s_isp:	.ds.l	1	/* ISP for the debugger */
+  49               	s_msp:	.ds.l	1	/* MSP explicitly */
+68K GAS  beetle.s 			page 2
+
+
+  50               	.endif
+  51 0050 0000 0000 	s_trap_no:   .ds.l  1	/* trap number */
+  52               	
+  53               	.if !RETAIL
+  54               	trace_count:		/* was popped to D0 */
+  55               	trace_save:
+  56               		.ds.l	15	/* 8 data + 7 address registers */
+  57               	t_ssp:	.ds.l	1	/* SSP for debugger */
+  58               	
+  59               	
+  60               	TRACE_BIT	=	0x8000	/* T1 bit on 68020 */
+  61               	TRACE_MASK	=	0xC000	/* masks T1/T0 bits on 68020 */
+  62               	SUPV_BIT	=	0x2000
+  63               	IPL_BITS	=	0x0700
+  64               	
+  65               	X_BIT		=	0b10000
+  66               	N_BIT		=	0b01000
+  67               	Z_BIT		=	0b00100
+  68               	V_BIT		=	0b00010
+  69               	C_BIT		=	0b00001
+  70               	
+  71               		.text
+  72               	Trace:
+  73               		or.w	#TRACE_BIT,s_sr		/* set Trace (T1) bit */
+  74               		move.l	#trace_trap,4*9		/* set to receive trap */
+  75               	Go:
+  76               		move.l	#breakpoint_trap,4*4	/* set to receive breakpoint trap */
+  77               	
+  78               		jsr	install_breaks		/* install all breakpoints */
+  79               	
+  80               		move.l	(%sp)+,%a0		/* save return in A0 */
+  81               		move.l	(%sp)+,%d0		/* get trace count in D0 */
+  82               	 /* the trace_count is in D0, and will be the function return */
+  83               		movem.l	%d0-%d7/%a0-%a7,trace_save	/* save all regs */
+  84               	
+  85               	dispatch_user:
+  86               		move.w	s_frame,%d0		/* see if the frame is valid */
+  87               		bmi.s	du0
+  88               	
+  89               	/* frame is valid, restore the stack pointers */
+  90               		move.l	s_ssp,%sp		/* set SSP */
+  91               		br.s	du1
+  92               	du0:
+  93               		move.l	#0,%d0			/* frame was not created by trap or breakpoint */
+  94               	/* continue the state restore */
+  95               	du1:
+  96               		move.l	s_usp,%a1		/* set User USP */
+  97               		move.l	%a1,%usp		/* */
+  98               	
+  99               	/* create the RTE frame */
+ 100               	.if CPU>=68010
+ 101               		move.w	%d0,-(%sp)		/* RTE frame type */
+ 102               	.endif
+ 103               		move.l	s_pc,-(%sp)		/* push User resume PC */
+ 104               		move.w	s_sr,-(%sp)
+ 105               		movem.l	state,%d0-%d7/%a0-%a6	/* restore User register state */
+ 106               		rte		  		/* resume User program */
+68K GAS  beetle.s 			page 3
+
+
+ 107               	
+ 108               	.if !RETAIL
+ 109               	/* debug entry directly from command processor in 'main68'  */
+ 110               	do_debug:
+ 111               		move.l	(%sp)+,s_pc
+ 112               		move.w	#0xFFF,s_frame
+ 113               		movm.l	%d0-%d7/%a0-%a6,state
+ 114               		move	%sr,s_sr
+ 115               		move.l	%sp,s_ssp
+ 116               		move	%usp,%a0
+ 117               		move.l	%a0,s_usp
+ 118               		
+ 119               		move.l	#0,-(%sp)
+ 120               		jsr	debug68
+ 121               		move.b  #-1,(-1)
+ 122               	.if 0
+ 123               		stop	#0x02700
+ 124               	.else
+ 125               	/* simulate a re-boot (Ctrl-Alt-Delete) of the machine */
+ 126               		or.w	#0x2700,%sr
+ 127               		move.l	#0xFFF80000,%d7		/* point at the boot words */
+ 128               		move.l	%d7,%a5
+ 129               		move.l	(%a5)+,%sp
+ 130               		move.l	(%a5),%a4
+ 131               		jmp	(%a4)		/* do the re-boot */
+ 132               	.endif
+ 133               	.endif
+ 134               	
+ 135               	trace_trap:
+ 136               		sub.l	#1,trace_count		/* count the instruction */
+ 137               		beq.s	trace_done
+ 138               		rte				/* count not expired */
+ 139               	
+ 140               	breakpoint_trap:
+ 141               		move.b	#1,break_taken		/* flag breakpoint */
+ 142               		bra.s	common_reentry
+ 143               	
+ 144               	trace_done:
+ 145               		clr.b	break_taken		/* flag no breakpoint */
+ 146               	common_reentry:
+ 147               		movem.l	%d0-%d7/%a0-%a6,state	/* save all registers but A7/SSP */
+ 148               		move.w	(%sp)+,%d0		/* grab the SR */
+ 149               		and.w	#~TRACE_MASK,%d0	/* clear the T1/T0 bits */
+ 150               		move.w	%d0,s_sr		/* save the program status */
+ 151               		move.l	(%sp)+,s_pc		/* save the User resume point */
+ 152               	.if CPU>=68010
+ 153               		move.w	(%sp)+,s_frame		/* save interrupt frame word */
+ 154               	.else
+ 155               		clr.w	s_frame			/* or mark as valid so SSP is restored */
+ 156               	.endif
+ 157               		move.l	%sp,s_ssp		/* save SSP (ISP) */
+ 158               	.if CPU>68010
+ 159               		movec	%isp,%d0		/* save the ISP */
+ 160               		move.l	%d0,s_isp
+ 161               		movec	%msp,%d0		/* save the MSP */
+ 162               		move.l	%d0,s_msp
+ 163               	.endif
+68K GAS  beetle.s 			page 4
+
+
+ 164               		move.l	%usp,%a1		/* save USP */
+ 165               		move.l	%a1,s_usp
+ 166               	
+ 167               		movem.l	trace_save,%d0-%d7/%a0-%a7	/* restore Trace call state */
+ 168               		sub.l	#4,%sp			/* push the count argument */
+ 169               		move.l	%a0,-(%sp)		/* push the return address */
+ 170               	
+ 171               		jsr	remove_breaks
+ 172               	
+ 173               		rts
+ 174               	.endif
+ 175               	
+ 176               		.end
+68K GAS  beetle.s 			page 5
+
+
+DEFINED SYMBOLS
+                            *ABS*:000109a0 CPU
+                            *ABS*:00000001 RETAIL
+            beetle.s:37     .bss:00000000 state
+            beetle.s:51     .bss:00000050 s_trap_no
+            beetle.s:46     .bss:0000004e s_sr
+            beetle.s:45     .bss:0000004c s_frame
+            beetle.s:44     .bss:00000048 s_pc
+            beetle.s:43     .bss:00000044 s_usp
+            beetle.s:42     .bss:00000040 s_ssp
+            beetle.s:38     .bss:00000000 s_d
+            beetle.s:39     .bss:00000020 s_a
+
+NO UNDEFINED SYMBOLS

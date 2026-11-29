@@ -1,0 +1,1038 @@
+68K GAS  memtest3.s 			page 1
+
+
+   1               	/*  memtest3.s   */
+   2               	/*
+   3               		Copyright (C) 2016 John R Coffman.
+   4               		Licensed for hobbyist use only.
+   5               	***********************************************************************
+   6               	
+   7               	    This program is free software: you can redistribute it and/or modify
+   8               	    it under the terms of the GNU General Public License as published by
+   9               	    the Free Software Foundation, either version 3 of the License, or
+  10               	    (at your option) any later version.
+  11               	
+  12               	    This program is distributed in the hope that it will be useful,
+  13               	    but WITHOUT ANY WARRANTY; without even the implied warranty of
+  14               	    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  15               	    GNU General Public License for more details.
+  16               	
+  17               	    You should have received a copy of the GNU General Public License
+  18               	    in the file COPYING in the distribution directory along with this
+  19               	    program.  If not, see <http://www.gnu.org/licenses/>.
+  20               	
+  21               	**********************************************************************/
+  22               		.text
+  23               	
+  24               		.globl	crlf, space
+  25               		.globl	woutD, lout, sio_put, put_string
+  26               	
+  27               	
+  28               	
+  29               	TEST_PATTERN0	=	0x12EDB748 /* X=1 */
+  30               	TEST_PATTERN1	=	0x63C1C783 /* X=1 */
+  31               	TEST_PATTERN2	=	0xB38F0F83 /* X=1 */
+  32               	TEST_PATTERN3	=	0x0635F570 /* X=1 */
+  33               	PATTERN_SRAM	=	0x81020410 /* X=0 */
+  34               	XOR_PATTERN	=	0x965AC279	/* used to randomize testing patterns */
+  35               	
+  36               	
+  37               	
+  38               	/*
+  39               	   memtest0:
+  40               	   	Initializes D3, D4, D6 and falls into memtest3:   
+  41               	   	
+  42               	   	
+  43               	   	
+  44               	   	
+  45               	   memtest3:
+  46               		
+  47               	   Enter with:
+  48               	   	D3.b  is the saved X flag; must be 0x00 or 0xFFFF
+  49               	   	D4 is the LONG pattern used for the test
+  50               	   	D6 is the cumulative failure count
+  51               	
+  52               		A0 is the highest address to test + 1
+  53               		A1 is the lowest address to test
+  54               		A6 is the return address
+  55               	
+  56               	   Returns:
+  57               		D6 is the cumulative failure count
+68K GAS  memtest3.s 			page 2
+
+
+  58               		    If counting from 0, then the caller must initialize D6
+  59               		D3.b is the saved X flag
+  60               		D4 is the UPDATED pattern
+  61               		
+  62               	   Uses:
+  63               	   	A2 is the working address register
+  64               	   	A3 to save D3
+  65               	   	A4 to save D4
+  66               		A6 used for the return address
+  67               	
+  68               	   Preserves:
+  69               	   	D0
+  70               	   	D5
+  71               		D7
+  72               		A0
+  73               		A1
+  74               		A5
+  75               		SP
+  76               	*/
+  77               	
+  78               		.globl	_memtest3
+  79               		.globl	_memtest0
+  80               	
+  81               	memtest0:
+  82 0000 2C5F      		move.l	(%sp)+,%a6	/* get the return address */
+  83               	_memtest0:	/* start the error count at 0 */
+  84 0002 4286      		clr.l	%d6		/* start a new count from zero */
+  85 0004 283C 63C1 		move.l	#TEST_PATTERN1,%d4
+  85      C783 
+  86 000a 76FF      		move.l	#-1,%d3		/* X-flag is set */
+  87 000c 6002      		jbra	_memtest3
+  88               		
+  89               	memtest3:
+  90 000e 2C5F      		move.l	(%sp)+,%a6	/* get the return address */
+  91               	_memtest3:			/* entry to use no stack  */
+  92 0010 2408      		move.l	%a0,%d2
+  93 0012 9489      		sub.l	%a1,%d2		/* D2 is byte count to test */
+  94               		
+  95 0014 2202      		move.l	%d2,%d1		/* D1 does the counting; D2 is saved */
+  96 0016 2449      		move.l	%a1,%a2		/* A2 is the start address */
+  97               		
+  98 0018 E489      		lsr.l	#2,%d1		/* D1 is the LONG count */
+  99 001a 2643      		move.l	%d3,%a3		/* save X flag */
+ 100 001c 2844      		move.l	%d4,%a4		/* save pattern */
+ 101               		
+ 102 001e D603      		add.b	%d3,%d3		/* restore the X flag */
+ 103 0020 6006      		br.s	mt_start3	/* start the counting */
+ 104               	mt_loop1:
+ 105 0022 4841      		swap	%d1
+ 106               	mt_loop2:
+ 107 0024 E394      		roxl.l	#1,%d4
+ 108 0026 24C4      		move.l	%d4,(%a2)+
+ 109               	mt_start3:
+ 110 0028 51C9 FFFA 		dbra	%d1,mt_loop2
+ 111 002c 4841      		swap	%d1
+ 112 002e 51C9 FFF2 		dbra	%d1,mt_loop1
+ 113               	
+68K GAS  memtest3.s 			page 3
+
+
+ 114               	/* now the compare loop */
+ 115 0032 280C      		move.l	%a4,%d4		/* original pattern */
+ 116 0034 260B      		move.l	%a3,%d3		/* original X flag */
+ 117               	
+ 118 0036 2449      		move.l	%a1,%a2		/* original start address */
+ 119 0038 2202      		move.l	%d2,%d1		/* original byte count */
+ 120               		
+ 121 003a E489      		lsr.l	#2,%d1		/* ulterior motives for doing this shift here */
+ 122 003c 6004      		br.s	mt_start4	/* start the count */
+ 123               		
+ 124               	/* handle counting errors here */
+ 125               	mt_error1:
+ 126 003e 9703      		subx.b	%d3,%d3		/* save the X-flag */
+ 127 0040 5286      		add.l	#1,%d6		/* count the error */
+ 128               	mt_start4:
+ 129 0042 D603      		add.b	%d3,%d3		/* restore the X-flag */
+ 130 0044 003C 0004 		or	#4,%ccr		/* set the Z flag */
+ 131 0048 6006      		br.s	mt_start5	/* re-enter the loop */
+ 132               		
+ 133               	mt_loop3:
+ 134 004a 4841      		swap	%d1
+ 135               	mt_loop4:
+ 136 004c E394      		roxl.l	#1,%d4
+ 137 004e B89A      		cmp.l	(%a2)+,%d4	/* compare memory to pattern */
+ 138               					/* compare does not touch the X-flag */
+ 139               	mt_start5:
+ 140 0050 56C9 FFFA 		dbne	%d1,mt_loop4	/* inner loop */
+ 141 0054 66E8      		jbne	mt_error1	/* jump on compare error */
+ 142               	/* no error occurred on the last iteration */
+ 143 0056 4841      		swap	%d1
+ 144 0058 51C9 FFF0 		dbra	%d1,mt_loop3	/* outer loop */
+ 145               	
+ 146 005c 9703      		subx.b	%d3,%d3		/* save the X-flag */
+ 147               	/* the error count is updated */
+ 148 005e 4ED6      		jmp	(%a6)		/* return to caller */
+ 149               		
+ 150               	
+ 151               	
+ 152               	
+ 153               	/************************************************************************/
+ 154               	/*   below this point we may use the SRAM stack		*/
+ 155               	/************************************************************************/
+ 156               	.if !RETAIL
+ 157               	DEBUG = 0
+ 158               	.else
+ 159               	DEBUG = 0
+ 160               	.endif
+ 161               	
+ 162               	/*
+ 163               	   DRAM_tests:
+ 164               	   	not called; this test is jumped to; it never terminates
+ 165               	   	until RESET is hit
+ 166               	   	
+ 167               	   	
+ 168               	   Enter with:
+ 169               	   	memmax	is set
+ 170               	   	h_m_a	is set
+68K GAS  memtest3.s 			page 4
+
+
+ 171               	   
+ 172               	   Register usage:
+ 173               	   	A5 is the test table pointer
+ 174               	   	D5 low half is pass counter (PASS)
+ 175               	   	   high half is error pass (EPASS)
+ 176               	   	D7 low half is passes without error counter
+ 177               	   	   high half is high word of HMA
+ 178               	   	
+ 179               	   	
+ 180               	   
+ 181               	*/
+ 182               		.globl	DRAM_tests
+ 183               	DRAM_tests:
+ 184               	.if DEBUG>1
+ 185               		lea	debug000,%a0
+ 186               		jbsr	put_string
+ 187               		move.w	debug,%d0
+ 188               		jbsr	wout
+ 189               		jbsr	space
+ 190               		jbsr	space
+ 191               		jbsr	space
+ 192               		move.l	%sp,%d0
+ 193               		jbsr	lout
+ 194               		jbsr	crlf
+ 195               		jbra	debug001
+ 196               	debug000:  .asciz	"\r\n\nDebug = "
+ 197               	debug001:
+ 198               	.endif
+ 199 0060 4287      		clr.l	%d7			/* test no memory */
+ 200 0062 7C03      		move.l	#3,%d6			/* test the banks of DRAM */
+ 201 0064 2439 0000 		move.l	memmax,%d2		/* max memory from the bus error test */
+ 201      0000 
+ 202               	
+ 203               	.if 1
+ 204 006a 2202      		move.l	%d2,%d1
+ 205 006c 5381      		subq.l	#1,%d1
+ 206 006e B382      		eor.l	%d1,%d2
+ 207 0070 5282      		addq.l	#1,%d2
+ 208 0072 E28A      		lsr.l	#1,%d2
+ 209               	.endif
+ 210               	
+ 211 0074 E48A      		lsr.l	#2,%d2		/* bank size is 1/4 memmax */
+ 212               	.if DEBUG
+ 213               		move.l	%d2,%d0		/* print out size of one memory bank */
+ 214               		jbsr	lout
+ 215               		jbsr	crlf
+ 216               		nop
+ 217               	.endif
+ 218               	ds0:
+ 219 0076 2202      		move.l	%d2,%d1
+ 220 0078 4841      		swap	%d1
+ 221 007a C2C6      		mulu.w	%d6,%d1
+ 222 007c 4841      		swap	%d1
+ 223 007e 2241      		move.l	%d1,%a1
+ 224 0080 4291      		clr.l	(%a1)			/* set location to zero */
+ 225 0082 237C B38F 		move.l	#TEST_PATTERN2,4(%a1)
+ 225      0F83 0004 
+68K GAS  memtest3.s 			page 5
+
+
+ 226 008a 4E71      		nop
+ 227               	.if DEBUG
+ 228               		move.l	(%a1),%d0
+ 229               		jbsr	lout
+ 230               		jbsr	crlf
+ 231               		nop
+ 232               	.endif
+ 233 008c 2011      		move.l	(%a1),%d0
+ 234 008e 6604      		jbne	ds9
+ 235 0090 DE82      		add.l	%d2,%d7
+ 236 0092 0DC7      		bset	%d6,%d7
+ 237               	ds9:
+ 238 0094 51CE FFE0 		dbra	%d6,ds0			/* loop through 4 memory banks */
+ 239               	
+ 240               	#	or.b	#1,%d7			/* must have Bank 0 */
+ 241               	.if DEBUG
+ 242               		jbsr	crlf
+ 243               		move.l	%d7,%d0
+ 244               		jbsr	lout
+ 245               		jbsr	space
+ 246               		move.l	h_m_a,%d0
+ 247               		jbsr	lout
+ 248               		jbsr	crlf
+ 249               	.endif
+ 250               		
+ 251               		
+ 252 0098 4247      		clr.w	%d7		/* zap those low bits */
+ 253               	
+ 254               	.if DEBUG>2
+ 255               	/*debug*/ sub.l	#1,%d7 
+ 256               	.endif
+ 257               		
+ 258 009a 2239 0000 		move.l	h_m_a,%d1	/* compare HMA to D7 -- they should be equal */
+ 258      0000 
+ 259 00a0 BE81      		cmp.l	%d1,%d7
+ 260 00a2 673E      		jbeq	ds12
+ 261               	
+ 262 00a4 4EB9 0000 		jbsr	crlf
+ 262      0000 
+ 263 00aa 2001      		move.l	%d1,%d0
+ 264 00ac 4EB9 0000 		jbsr	lout		/* HMA1 */
+ 264      0000 
+ 265 00b2 41FA 01BD 		lea	err_hma,%a0
+ 266 00b6 4EB9 0000 		jbsr	put_string
+ 266      0000 
+ 267 00bc 2007      		move.l	%d7,%d0
+ 268 00be 4EB9 0000 		jbsr	lout
+ 268      0000 
+ 269               		
+ 270 00c4 BE81      		cmp.l	%d1,%d7
+ 271 00c6 6C02      		jbge	ds11
+ 272 00c8 2E01      		move.l	%d1,%d7
+ 273               	ds11:
+ 274 00ca 41FA 01C2 		lea	hma2,%a0
+ 275 00ce 4EB9 0000 		jbsr	put_string
+ 275      0000 
+ 276 00d4 2007      		move.l	%d7,%d0
+68K GAS  memtest3.s 			page 6
+
+
+ 277 00d6 4EB9 0000 		jbsr	lout
+ 277      0000 
+ 278 00dc 4EB9 0000 		jbsr	crlf
+ 278      0000 
+ 279               	
+ 280               	ds12:
+ 281 00e2 41FA 01B9 		lea	heading,%a0
+ 282 00e6 4EB9 0000 		jbsr	put_string
+ 282      0000 
+ 283               		
+ 284 00ec 4285      		clr.l	%d5		/* EPASS = 0, PASS = 0 */
+ 285 00ee 4247      		clr.w	%d7		/* passes without error = 0 */
+ 286               	
+ 287               	
+ 288 00f0 283C 0635 		move.l	#TEST_PATTERN3,%d4	/* pattern */
+ 288      F570 
+ 289 00f6 76FF      		move.l	#-1,%d3		/* X-flag */
+ 290 00f8 6040      		jbra	dt00
+ 291               	
+ 292               	/* start the major outer loop */
+ 293               	dt0:
+ 294 00fa 5247      		add.w	#1,%d7		/* count passes without error */
+ 295               		
+ 296 00fc 41FA 012C 		lea.l	(str2,%pc),%a0	/* "Pass #    " */
+ 297 0100 4EB9 0000 		jbsr	put_string
+ 297      0000 
+ 298 0106 3005      		move.w	%d5,%d0
+ 299 0108 4EB9 0000 		jbsr	woutD		/* print the pass number */
+ 299      0000 
+ 300 010e 41FA 0124 		lea.l	(str3,%pc),%a0	/* "Passes without error:  #" */
+ 301 0112 4EB9 0000 		jbsr	put_string
+ 301      0000 
+ 302 0118 3007      		move.w	%d7,%d0
+ 303 011a 4EB9 0000 		jbsr	woutD
+ 303      0000 
+ 304 0120 41FA 012F 		lea.l	(str4,%pc),%a0	/* "Last error at pass:  #" */
+ 305 0124 4EB9 0000 		jbsr	put_string
+ 305      0000 
+ 306 012a 2005      		move.l	%d5,%d0
+ 307 012c 4840      		swap	%d0		/* D0.w is last error location */
+ 308 012e 4EB9 0000 		jbsr	woutD
+ 308      0000 
+ 309 0134 4EB9 0000 		jbsr	crlf
+ 309      0000 
+ 310               	dt00:
+ 311 013a 4EB9 0000 		jbsr	crlf
+ 311      0000 
+ 312 0140 4BFA 02E6 		lea	(dram,%pc),%a5			/* get table address */
+ 313 0144 5245      		add.w	#1,%d5			/* increment the pass counter */
+ 314               	# 	move.b	#0x12,(lites).w
+ 315               	
+ 316               	/* start a new test from the table entry */
+ 317               	dt1:
+ 318 0146 0C95 FFFF 		cmp.l	#-1,(%a5)
+ 318      FFFF 
+ 319 014c 67AC      		jbeq	dt0			/* done if we hit 0xFFFFFFFF */
+ 320               			
+68K GAS  memtest3.s 			page 7
+
+
+ 321 014e 225D      		move.l	(%a5)+,%a1		/* get start address */
+ 322               	.if CPU<68020
+ 323 0150 3009      		move.w	%a1,%d0
+ 324 0152 0200 0001 		and.b	#1,%d0			/* check 68000 word alignment */
+ 325 0156 6600 0096 		jbne	dt6			/* test must be word aligned */
+ 326               	.endif	
+ 327 015a 2007      		move.l	%d7,%d0
+ 328 015c 4240      		clr.w	%d0			/* D0 is HMA (low bits zeroed) */
+ 329 015e B3C0      		cmp.l	%d0,%a1			/* A1::hma */
+ 330 0160 6C00 008C 		jbge	dt6			/* A1 < hma */
+ 331 0164 2055      		move.l	(%a5),%a0		/* end address + 1 to A0 */
+ 332 0166 B1C0      		cmp.l	%d0,%a0			/* end+1::hma */
+ 333 0168 6E00 0084 		jbgt	dt6	
+ 334               		
+ 335               	dt2:
+ 336               	.if 1 /* !RETAIL */
+ 337 016c 2004      		move.l	%d4,%d0			/* show the pattern */
+ 338 016e 4EB9 0000 		jbsr	lout
+ 338      0000 
+ 339 0174 4EB9 0000 		jbsr	space
+ 339      0000 
+ 340 017a 7001      		move.l	#1,%d0
+ 341 017c C003      		and.b	%d3,%d0
+ 342 017e 4EB9 0000 		jbsr	woutD
+ 342      0000 
+ 343 0184 4EB9 0000 		jbsr	space
+ 343      0000 
+ 344 018a 4EB9 0000 		jbsr	space
+ 344      0000 
+ 345               	.endif
+ 346 0190 2009      		move.l	%a1,%d0
+ 347 0192 4EB9 0000 		jbsr	lout			/* put out Address */
+ 347      0000 
+ 348 0198 4EB9 0000 		jbsr	space
+ 348      0000 
+ 349 019e 2008      		move.l	%a0,%d0
+ 350 01a0 4EB9 0000 		jbsr	lout
+ 350      0000 
+ 351 01a6 4EB9 0000 		jbsr	space
+ 351      0000 
+ 352               	/* put out A or U depending on D1 */
+ 353 01ac 3208      		move.w	%a0,%d1			/* do the test in D1 */
+ 354 01ae 103C 0041 		move.b	#0x41,%d0		/* "A" */
+ 355 01b2 0201 0003 		and.b	#3,%d1
+ 356 01b6 6704      		jbeq	dt20
+ 357 01b8 103C 0055 		move.b	#0x55,%d0		/* "U" */
+ 358 01bc 4EB9 0000 	dt20:	jbsr	sio_put
+ 358      0000 
+ 359               	
+ 360               	
+ 361               	dt3:
+ 362 01c2 4286      		clr.l	%d6
+ 363 01c4 6100 FE48 		jbsr	memtest3
+ 364               	# 	move.b	#0x17,(lites).w
+ 365               	
+ 366 01c8 0A84 965A 		eor.l	#XOR_PATTERN,%d4	/* avoid the power of 2 problem */	
+ 366      C279 
+68K GAS  memtest3.s 			page 8
+
+
+ 367 01ce 6126      		jbsr	passfail
+ 368               	
+ 369 01d0 2C06      		move.l	%d6,%d6			/* test error count */
+ 370 01d2 6614      		jbne	dt5
+ 371               	# error count was zero, so do the byte test
+ 372 01d4 41FA 0096 		lea.l	(strB,%pc),%a0
+ 373 01d8 4EB9 0000 		jbsr	put_string
+ 373      0000 
+ 374               		
+ 375 01de 226D FFFC 		move.l	-4(%a5),%a1		/* get address to test */
+ 376 01e2 6100 02F0 		jbsr	bytetest
+ 377               	
+ 378 01e6 610E      		jbsr	passfail
+ 379               	# 	move.b	#0x18,(lites).w
+ 380               	
+ 381               	dt5:
+ 382 01e8 4EB9 0000 		jbsr	crlf
+ 382      0000 
+ 383               	dt6:
+ 384 01ee 4BED 0008 		lea	8(%a5),%a5	
+ 385 01f2 6000 FF52 		jbra	dt1
+ 386               	
+ 387               	
+ 388               	.if 0
+ 389               	drok5:
+ 390               		and.b	#0x0F,%d7
+ 391               		jbne	dt1			/* skip test if error above */
+ 392               		move	%a4,%a1
+ 393               	
+ 394               		jbsr	bytetest
+ 395               	
+ 396               		move.l	%d6,%d6
+ 397               		jbeq	drok9
+ 398               	
+ 399               	#      	move.b	%d6,(lites).w
+ 400               	
+ 401               		move.b	(switches).w,%d0
+ 402               		btst	#7,%d0			/* test HOE setting */
+ 403               		jbne	stop0
+ 404               	
+ 405               	drok9:
+ 406               		move.l	#3,%d0
+ 407               		jbsr	Blink
+ 408               		jbra	dt1
+ 409               	.endif
+ 410               	
+ 411               	
+ 412               	/* say pass or fail based on D6 */
+ 413               	passfail:
+ 414 01f6 48E7 00C0 		movm.l	%a0/%a1,-(%sp)
+ 415 01fa 41FA 0022 		lea	(str5pass,%pc),%a0
+ 416 01fe 2C06      		move.l	%d6,%d6
+ 417 0200 6710      		jbeq	pf2
+ 418 0202 3E3C FFFF 		move.w	#-1,%d7			/* reset pass counter */
+ 419               	###	move.l	(PASS).l,(EPASS).l	/* mark the error pass */
+ 420 0206 3005      		move.w	%d5,%d0
+ 421 0208 4845      		swap	%d5
+68K GAS  memtest3.s 			page 9
+
+
+ 422 020a 3A00      		move.w	%d0,%d5
+ 423 020c 4845      		swap	%d5
+ 424               	
+ 425 020e 41FA 0014 		lea	(str5fail,%pc),%a0
+ 426 0212 4EB9 0000 	pf2:	jbsr	put_string
+ 426      0000 
+ 427 0218 4CDF 0300 		movm.l	(%sp)+,%a0/%a1
+ 428 021c 4E75      		rts
+ 429               	
+ 430               	
+ 431               	/*  message strings:		*/
+ 432               	.if 0
+ 433               	str0:	.ascii	"\r\nSRAM present\r\n\0"
+ 434               	str1:	.ascii	"SRAM Btest\0"
+ 435               	.endif
+ 436 021e 2070 6173 	str5pass:  .asciz  " pass"
+ 436      7300 
+ 437 0224 2066 6169 	str5fail:  .asciz  " fail"
+ 437      6C00 
+ 438 022a 0D0A 5061 	str2:	.asciz	"\r\nPass:  "
+ 438      7373 3A20 
+ 438      2000 
+ 439 0234 2020 2020 	str3:	.asciz	"     Passes without error:  "
+ 439      2050 6173 
+ 439      7365 7320 
+ 439      7769 7468 
+ 439      6F75 7420 
+ 440 0251 2020 2020 	str4:	.asciz	"     Last error at pass:  "
+ 440      204C 6173 
+ 440      7420 6572 
+ 440      726F 7220 
+ 440      6174 2070 
+ 441 026c 2020 2042 	strB:	.asciz	"   B"
+ 441      00
+ 442 0271 203C 2D2D 	err_hma: .asciz	" <--HMA1 unequal to HMA2--> "
+ 442      484D 4131 
+ 442      2075 6E65 
+ 442      7175 616C 
+ 442      2074 6F20 
+ 443 028e 0D0A 5573 	hma2:	.asciz	"\r\nUsing HMA = "
+ 443      696E 6720 
+ 443      484D 4120 
+ 443      3D20 00
+ 444               	
+ 445               	heading:
+ 446 029d 0D0A 0A   		.ascii	"\r\n\n"
+ 447 02a0 5468 6520 		.ascii	"The memory tests use a 33-bit rotating bit pattern; i.e., each successive\r\n"
+ 447      6D65 6D6F 
+ 447      7279 2074 
+ 447      6573 7473 
+ 447      2075 7365 
+ 448 02eb 6D65 6D6F 		.ascii	"memory word32 is written with a pattern rotated left one bit from the previous.\r\n"
+ 448      7279 2077 
+ 448      6F72 6433 
+ 448      3220 6973 
+ 448      2077 7269 
+ 449 033c 5468 6520 		.ascii	"The 33-bit length is used to pick up shorted or open address traces.  The seed\r\n"
+68K GAS  memtest3.s 			page 10
+
+
+ 449      3333 2D62 
+ 449      6974 206C 
+ 449      656E 6774 
+ 449      6820 6973 
+ 450 038c 7661 6C75 		.ascii	"value for each of the test lines is shown on the left, long+Xbit.\r\n"
+ 450      6520 666F 
+ 450      7220 6561 
+ 450      6368 206F 
+ 450      6620 7468 
+ 451 03cf 0D0A 0A   		.ascii	"\r\n\n"
+ 452 03d2 2033 332D 		.ascii	" 33-Bit         Address       Aligned or\r\n"
+ 452      4269 7420 
+ 452      2020 2020 
+ 452      2020 2020 
+ 452      4164 6472 
+ 453 03fc 5061 7474 		.asciz	"Pattern+X    Start    End+1   Unaligned\r\n"
+ 453      6572 6E2B 
+ 453      5820 2020 
+ 453      2053 7461 
+ 453      7274 2020 
+ 454               	
+ 455               	.if 0
+ 456               	str5:	.ascii	"\r\nMF/PIC UART is\0"
+ 457               		.align	4
+ 458               	strU:
+ 459               		.ascii	" ???   \0"	/* 0 */
+ 460               		.ascii	" 8250  \0"	/* 1 */
+ 461               		.ascii	" 16450 \0"	/* 2 */
+ 462               		.ascii	" 16550 \0"
+ 463               		.ascii	" 16550A\0"	/* 4 */
+ 464               		.ascii	" 16550C\0"
+ 465               		.ascii	" 16750 \0"	/* 6 */
+ 466               	.endif
+ 467               	
+ 468               		.bss
+ 469               	#	.comm	PASS,4,4
+ 470               	#	.comm	EPASS,4,4
+ 471               	.if !RETAIL
+ 472               		.comm	debug,2,2
+ 473               	.endif	
+ 474               		
+ 475               		
+ 476               		.text
+ 477 0426 0000      		.align 4
+ 478               	dram:
+ 479               	.if CPU<68020
+ 480 0428 0000 0000 		.long	0x00000000
+ 481 042c 0000 8000 		.long	0x00008000	/* lowest 32K */
+ 482 0430 0000 0001 		.long	1
+ 483               	
+ 484 0434 0000 8000 		.long	0x00008000
+ 485 0438 0008 0000 		.long	0x00080000	/* to 512k */
+ 486 043c 0000 0002 		.long	2
+ 487               		
+ 488 0440 0000 0002 		.long	0x00000002	/* unaligned */
+ 489 0444 0007 FFFE 		.long	0x0007fffe
+ 490 0448 0000 0003 		.long	3
+68K GAS  memtest3.s 			page 11
+
+
+ 491               		
+ 492 044c 0008 0000 		.long	0x00080000	/* second 512K */
+ 493 0450 0010 0000 		.long	0x00100000
+ 494 0454 0000 0004 		.long	4
+ 495               		
+ 496 0458 0007 0002 		.long	0x00070002
+ 497 045c 000B FFFE 		.long	0x000BFFFE
+ 498 0460 0000 0005 		.long	5
+ 499               		
+ 500 0464 0010 0000 		.long	0x00100000	/* third 512K */
+ 501 0468 0018 0000 		.long	0x00180000
+ 502 046c 0000 0006 		.long	6
+ 503               		
+ 504 0470 0018 0000 		.long	0x00180000
+ 505 0474 0020 0000 		.long	0x00200000
+ 506 0478 0000 0007 		.long	7
+ 507               		
+ 508 047c 0017 002E 		.long	0x0017002E
+ 509 0480 001C 1002 		.long	0x001C1002
+ 510 0484 0000 0008 		.long	8
+ 511               		
+ 512 0488 0000 0002 		.long	2
+ 513 048c 001F FFFE 		.long	0x001ffffe
+ 514 0490 0000 0009 		.long	9
+ 515               	# added for external memory
+ 516 0494 0020 0000 	        .long   0x00200000
+ 517 0498 0030 0000 	        .long   0x00300000
+ 518 049c 0000 000A 	        .long   10
+ 519               	
+ 520 04a0 0020 0002 	        .long   0x00200000+2
+ 521 04a4 002F FFFE 	        .long   0x00300000-2
+ 522 04a8 0000 000B 	        .long   11
+ 523               	
+ 524 04ac 0030 0000 	        .long   0x00300000
+ 525 04b0 0038 0000 	        .long   0x00380000
+ 526 04b4 0000 000C 	        .long   12
+ 527               	
+ 528 04b8 002F FFFE 	        .long   0x002FFFFE
+ 529 04bc 0037 FFFE 	        .long   0x0037FFFE
+ 530 04c0 0000 000D 	        .long   13
+ 531               	.else		
+ 532               		
+ 533               	
+ 534               	dram16:
+ 535               		.long	0x00000000		/* lowest 64K */
+ 536               		.long	0x00010000
+ 537               		.long	00
+ 538               		
+ 539               		.long	0x00010000
+ 540               		.long	0x01000000		/* 16 meg */
+ 541               		.long	10			/* display */
+ 542               	
+ 543               		.long	0x00000000+2
+ 544               		.long	0x01000000-2		/* 16 meg */
+ 545               		.long	10			/* display */
+ 546               	
+ 547               		.long	0x00000000+1
+68K GAS  memtest3.s 			page 12
+
+
+ 548               		.long	0x01000000-3		/* 16 meg */
+ 549               		.long	10			/* display */
+ 550               	
+ 551               		.long	0x00000000+3
+ 552               		.long	0x01000000-1		/* 16 meg */
+ 553               		.long	10			/* display */
+ 554               	
+ 555               		.long	0x01000000
+ 556               		.long	0x02000000
+ 557               		.long	11
+ 558               		
+ 559               		.long	0x01000000-254
+ 560               		.long	0x02000000-254
+ 561               		.long	11
+ 562               		
+ 563               		.long	0x01000000-255
+ 564               		.long	0x02000000-255
+ 565               		.long	11
+ 566               		
+ 567               		.long	0x01000000-253
+ 568               		.long	0x02000000-253
+ 569               		.long	11
+ 570               		
+ 571               		.long	0x02000000
+ 572               		.long	0x03000000
+ 573               		.long	12
+ 574               		
+ 575               		.long	0x02000000-254
+ 576               		.long	0x03000000-254
+ 577               		.long	12
+ 578               		
+ 579               		.long	0x02000000-255
+ 580               		.long	0x03000000-255
+ 581               		.long	12
+ 582               		
+ 583               		.long	0x02000000-253
+ 584               		.long	0x03000000-253
+ 585               		.long	12
+ 586               		
+ 587               		.long	0x03000000
+ 588               		.long	0x04000000		/* now at 64Mb */
+ 589               		.long	13
+ 590               		
+ 591               		.long	0x03000000-254
+ 592               		.long	0x04000000-254		/* now at 64Mb */
+ 593               		.long	13
+ 594               		
+ 595               		.long	0x03000000-255
+ 596               		.long	0x04000000-255		/* now at 64Mb */
+ 597               		.long	13
+ 598               		
+ 599               		.long	0x03000000-253
+ 600               		.long	0x04000000-253		/* now at 64Mb */
+ 601               		.long	13
+ 602               		
+ 603               		.long	0x04000000
+ 604               		.long	0x08000000
+68K GAS  memtest3.s 			page 13
+
+
+ 605               		.long	14
+ 606               		
+ 607               		.long	0x04000000-253
+ 608               		.long	0x08000000-253
+ 609               		.long	14
+ 610               		
+ 611               		.long	0x04000000-254
+ 612               		.long	0x08000000-254
+ 613               		.long	14
+ 614               		
+ 615               		.long	0x04000000-255
+ 616               		.long	0x08000000-255
+ 617               		.long	14
+ 618               		
+ 619               		.long	0x08000000
+ 620               		.long	0x0C000000
+ 621               		.long	15
+ 622               		
+ 623               		.long	0x08000000-253
+ 624               		.long	0x0C000000-253
+ 625               		.long	15
+ 626               		
+ 627               		.long	0x08000000-254
+ 628               		.long	0x0C000000-254
+ 629               		.long	15
+ 630               		
+ 631               		.long	0x08000000-255
+ 632               		.long	0x0C000000-255
+ 633               		.long	15
+ 634               		
+ 635               		.long	0x0C000000
+ 636               		.long	0x10000000		/* full 256Mb */
+ 637               		.long	16
+ 638               	
+ 639               		.long	0x0C000000-253
+ 640               		.long	0x10000000-253		/* full 256Mb */
+ 641               		.long	16
+ 642               	
+ 643               		.long	0x0C000000-254
+ 644               		.long	0x10000000-254		/* full 256Mb */
+ 645               		.long	16
+ 646               	
+ 647               		.long	0x0C000000-255
+ 648               		.long	0x10000000-255		/* full 256Mb */
+ 649               		.long	16
+ 650               	
+ 651               	
+ 652               	.endif	/* if 0 */
+ 653               	
+ 654 04c4 FFFF FFFF 		.long	-1			/* end marker */
+ 655 04c8 FFFF FFFF 		.long	-1			/* end marker */
+ 656 04cc FFFF FFFF 		.long	-1			/* end marker */
+ 657 04d0 FFFF FFFF 		.long	-1			/* end marker */
+ 658               	
+ 659               	
+ 660               	
+ 661               	#################################################
+68K GAS  memtest3.s 			page 14
+
+
+ 662               	#################################################
+ 663               	#################################################
+ 664               	
+ 665               	/*
+ 666               	   Enter with:
+ 667               		A1 is the address to test
+ 668               		A6 is the return address
+ 669               	
+ 670               	   Returns:
+ 671               		D6 is the compare failure count
+ 672               	
+ 673               	*/
+ 674               		.text
+ 675               		.align 4
+ 676               	
+ 677               	bytetest:
+ 678 04d4 4286      		clr.l	%d6
+ 679               	
+ 680 04d6 22BC 0102 		move.l	#0x01020408,(%a1)
+ 680      0408 
+ 681 04dc 4E71      		nop
+ 682               	
+ 683 04de 0C11 0001 		cmp.b	#0x01,0(%a1)
+ 684 04e2 6702      		jbeq	bt1
+ 685 04e4 5246      		add	#1,%d6
+ 686               	bt1:
+ 687 04e6 0C29 0002 		cmp.b	#0x02,1(%a1)
+ 687      0001 
+ 688 04ec 6702      		jbeq	bt2
+ 689 04ee 5446      		add	#2,%d6
+ 690               	bt2:
+ 691 04f0 0C29 0004 		cmp.b	#0x04,2(%a1)
+ 691      0002 
+ 692 04f6 6702      		jbeq	bt4
+ 693 04f8 5846      		add	#4,%d6
+ 694               	bt4:
+ 695 04fa 0C29 0008 		cmp.b	#0x08,3(%a1)
+ 695      0003 
+ 696 0500 6702      		jbeq	bt8
+ 697 0502 5046      		add	#8,%d6
+ 698               	bt8:
+ 699 0504 0C69 0408 		cmp.w	#0x0408,2(%a1)
+ 699      0002 
+ 700 050a 6704      		jbeq	bw2
+ 701 050c 0646 0020 		add	#32,%d6
+ 702               	bw2:
+ 703 0510 0C51 0102 		cmp.w	#0x0102,(%a1)
+ 704 0514 6704      		jbeq	bw1
+ 705 0516 0646 0010 		add	#16,%d6
+ 706               	bw1:
+ 707               	.if CPU>68010
+ 708               		cmp.w	#0x0204,1(%a1)		/* unaligned word access on 68000 */
+ 709               	.else
+ 710 051a 1029 0001 		move.b	1(%a1),%d0
+ 711 051e E148      		lsl.w	#8,%d0
+ 712 0520 1029 0002 		move.b	2(%a1),%d0
+ 713 0524 0C40 0204 		cmp.w	#0x0204,%d0
+68K GAS  memtest3.s 			page 15
+
+
+ 714               	.endif
+ 715 0528 6704      		jbeq	bw3
+ 716 052a 0646 0040 		add	#64,%d6
+ 717               	bw3:
+ 718               	#	move.b	#0x10,(%a1)		/* usual */
+ 719 052e 12BC 0010 		move.b	#0x10,0(%a1)		/* does this hiccup on the 68008? */
+ 720 0532 0C91 1002 		cmp.l	#0x10020408,(%a1)
+ 720      0408 
+ 721 0538 6702      		jbeq	bb1
+ 722 053a 5246      		add	#1,%d6
+ 723               	bb1:
+ 724 053c 137C 0020 		move.b	#0x20,1(%a1)
+ 724      0001 
+ 725 0542 0C91 1020 		cmp.l	#0x10200408,(%a1)
+ 725      0408 
+ 726 0548 6702      		jbeq	bb2
+ 727 054a 5446      		add	#2,%d6
+ 728               	bb2:
+ 729 054c 137C 0030 		move.b	#0x30,2(%a1)
+ 729      0002 
+ 730 0552 0C91 1020 		cmp.l	#0x10203008,(%a1)
+ 730      3008 
+ 731 0558 6702      		jbeq	bb3
+ 732 055a 5846      		add	#4,%d6
+ 733               	bb3:
+ 734 055c 137C 0080 		move.b	#0x80,3(%a1)
+ 734      0003 
+ 735 0562 0C91 1020 		cmp.l	#0x10203080,(%a1)
+ 735      3080 
+ 736 0568 6702      		jbeq	bb4
+ 737 056a 5046      		add	#8,%d6
+ 738               	bb4:
+ 739               	.if CPU>68010
+ 740               		move.w	#0x0204,1(%a1)		/* unaligned word access on 68000 */
+ 741               	.else
+ 742 056c 137C 0002 		move.b	#0x02,1(%a1)
+ 742      0001 
+ 743 0572 137C 0004 		move.b	#0x04,2(%a1)
+ 743      0002 
+ 744               	.endif
+ 745 0578 0C91 1002 		cmp.l	#0x10020480,(%a1)
+ 745      0480 
+ 746 057e 6704      		jbeq	bb5
+ 747 0580 0646 0040 		add	#64,%d6
+ 748               	bb5:
+ 749 0584 32BC 1122 		move.w	#0x1122,0(%a1)
+ 750 0588 0C91 1122 		cmp.l	#0x11220480,(%a1)
+ 750      0480 
+ 751 058e 6704      		jbeq	bb6
+ 752 0590 0646 0010 		add	#16,%d6
+ 753               	bb6:
+ 754 0594 337C 3344 		move.w	#0x3344,2(%a1)
+ 754      0002 
+ 755 059a 0C91 1122 		cmp.l	#0x11223344,(%a1)
+ 755      3344 
+ 756 05a0 6704      		jbeq	bb7
+ 757 05a2 0646 0020 		add	#32,%d6
+68K GAS  memtest3.s 			page 16
+
+
+ 758               	bb7:
+ 759               	
+ 760               	
+ 761               	/* the sulfuric acid test */
+ 762 05a6 48E7 FFFE 		movm.l	%d0-%d7/%a0-%a6,-(%sp)
+ 763               	
+ 764 05aa 48E9 7FFF 		movm.l	%d0-%d7/%a0-%a6,2(%a1)	/* pound into memory */
+ 764      0002 
+ 765               	
+ 766 05b0 4CE9 7FFF 		movm.l	2(%a1),%d0-%d7/%a0-%a6	/* retrieve from mem. */
+ 766      0002 
+ 767               	
+ 768 05b6 B097      		cmp.l	(%sp),%d0
+ 769 05b8 6652      		jbne	err6
+ 770 05ba B2AF 0004 		cmp.l	4(%sp),%d1
+ 771 05be 664C      		jbne	err6
+ 772 05c0 B4AF 0008 		cmp.l	8(%sp),%d2
+ 773 05c4 6646      		jbne	err6
+ 774 05c6 B6AF 000C 		cmp.l	12(%sp),%d3
+ 775 05ca 6640      		jbne	err6
+ 776 05cc B8AF 0010 		cmp.l	16(%sp),%d4
+ 777 05d0 663A      		jbne	err6
+ 778 05d2 BAAF 0014 		cmp.l	20(%sp),%d5
+ 779 05d6 6634      		jbne	err6
+ 780 05d8 BCAF 0018 		cmp.l	24(%sp),%d6
+ 781 05dc 662E      		jbne	err6
+ 782 05de BEAF 001C 		cmp.l	28(%sp),%d7
+ 783 05e2 6628      		jbne	err6
+ 784 05e4 B1EF 0020 		cmp.l	32(%sp),%a0
+ 785 05e8 6622      		jbne	err6
+ 786               	
+ 787 05ea 41EF 0024 		lea	36(%sp),%a0
+ 788 05ee B3D8      		cmp.l	(%a0)+,%a1
+ 789 05f0 661A      		jbne	err6
+ 790 05f2 B5D8      		cmp.l	(%a0)+,%a2
+ 791 05f4 6616      		jbne	err6
+ 792 05f6 B7D8      		cmp.l	(%a0)+,%a3
+ 793 05f8 6612      		jbne	err6
+ 794 05fa B9D8      		cmp.l	(%a0)+,%a4
+ 795 05fc 660E      		jbne	err6
+ 796 05fe BBD8      		cmp.l	(%a0)+,%a5
+ 797 0600 660A      		jbne	err6
+ 798 0602 BDD8      		cmp.l	(%a0)+,%a6
+ 799 0604 6606      		jbne	err6
+ 800               	
+ 801 0606 4CDF 7FFF 		movm.l	(%sp)+,%d0-%d7/%a0-%a6	/* restore */
+ 802 060a 6008      		jbra	noerr7	
+ 803               	err6:
+ 804 060c 4CDF 7FFF 		movm.l	(%sp)+,%d0-%d7/%a0-%a6	/* restore */
+ 805 0610 0606 0080 		add.b	#128,%d6		/* set error code */
+ 806               	noerr7:
+ 807 0614 4E75      		rts
+ 808               		
+ 809               		
+ 810               	#################################################
+68K GAS  memtest3.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:000109a0 CPU
+                            *ABS*:00000001 RETAIL
+          memtest3.s:29     *ABS*:12edb748 TEST_PATTERN0
+          memtest3.s:30     *ABS*:63c1c783 TEST_PATTERN1
+          memtest3.s:31     *ABS*:b38f0f83 TEST_PATTERN2
+          memtest3.s:32     *ABS*:0635f570 TEST_PATTERN3
+          memtest3.s:33     *ABS*:81020410 PATTERN_SRAM
+          memtest3.s:34     *ABS*:965ac279 XOR_PATTERN
+          memtest3.s:91     .text:00000010 _memtest3
+          memtest3.s:83     .text:00000002 _memtest0
+          memtest3.s:81     .text:00000000 memtest0
+          memtest3.s:89     .text:0000000e memtest3
+          memtest3.s:109    .text:00000028 mt_start3
+          memtest3.s:104    .text:00000022 mt_loop1
+          memtest3.s:106    .text:00000024 mt_loop2
+          memtest3.s:128    .text:00000042 mt_start4
+          memtest3.s:125    .text:0000003e mt_error1
+          memtest3.s:139    .text:00000050 mt_start5
+          memtest3.s:133    .text:0000004a mt_loop3
+          memtest3.s:135    .text:0000004c mt_loop4
+          memtest3.s:159    *ABS*:00000000 DEBUG
+          memtest3.s:183    .text:00000060 DRAM_tests
+          memtest3.s:218    .text:00000076 ds0
+          memtest3.s:237    .text:00000094 ds9
+          memtest3.s:280    .text:000000e2 ds12
+          memtest3.s:442    .text:00000271 err_hma
+          memtest3.s:273    .text:000000ca ds11
+          memtest3.s:443    .text:0000028e hma2
+          memtest3.s:445    .text:0000029d heading
+          memtest3.s:310    .text:0000013a dt00
+          memtest3.s:293    .text:000000fa dt0
+          memtest3.s:438    .text:0000022a str2
+          memtest3.s:439    .text:00000234 str3
+          memtest3.s:440    .text:00000251 str4
+          memtest3.s:478    .text:00000428 dram
+          memtest3.s:317    .text:00000146 dt1
+          memtest3.s:383    .text:000001ee dt6
+          memtest3.s:335    .text:0000016c dt2
+          memtest3.s:358    .text:000001bc dt20
+          memtest3.s:361    .text:000001c2 dt3
+          memtest3.s:413    .text:000001f6 passfail
+          memtest3.s:381    .text:000001e8 dt5
+          memtest3.s:441    .text:0000026c strB
+          memtest3.s:677    .text:000004d4 bytetest
+          memtest3.s:436    .text:0000021e str5pass
+          memtest3.s:426    .text:00000212 pf2
+          memtest3.s:437    .text:00000224 str5fail
+          memtest3.s:686    .text:000004e6 bt1
+          memtest3.s:690    .text:000004f0 bt2
+          memtest3.s:694    .text:000004fa bt4
+          memtest3.s:698    .text:00000504 bt8
+          memtest3.s:702    .text:00000510 bw2
+          memtest3.s:706    .text:0000051a bw1
+          memtest3.s:717    .text:0000052e bw3
+          memtest3.s:723    .text:0000053c bb1
+          memtest3.s:728    .text:0000054c bb2
+68K GAS  memtest3.s 			page 18
+
+
+          memtest3.s:733    .text:0000055c bb3
+          memtest3.s:738    .text:0000056c bb4
+          memtest3.s:748    .text:00000584 bb5
+          memtest3.s:753    .text:00000594 bb6
+          memtest3.s:758    .text:000005a6 bb7
+          memtest3.s:803    .text:0000060c err6
+          memtest3.s:806    .text:00000614 noerr7
+
+UNDEFINED SYMBOLS
+crlf
+space
+woutD
+lout
+sio_put
+put_string
+memmax
+h_m_a

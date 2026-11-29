@@ -1,0 +1,1902 @@
+68K GAS  dsky.s 			page 1
+
+
+   1               	#NO_APP
+   2               		.file	"dsky.c"
+   3               		.text
+   4               		.align	2
+   5               		.type	show, @function
+   6               	show:
+   7 0000 4E56 0000 		link.w %fp,#0
+   8 0004 11FC FF90 		move.b #-112,-32761.w
+   8      8007 
+   9 000a 41F9 0000 		lea disp,%a0
+   9      0000 
+  10               	.L2:
+  11 0010 1018      		move.b (%a0)+,%d0
+  12 0012 4600      		not.b %d0
+  13 0014 11C0 8006 		move.b %d0,-32762.w
+  14 0018 B1FC 0000 		cmp.l #disp+16,%a0
+  14      0000 
+  15 001e 66F0      		jbne .L2
+  16 0020 4E5E      		unlk %fp
+  17 0022 4E75      		rts
+  18               		.size	show, .-show
+  19               		.align	2
+  20               		.type	wait_ticks, @function
+  21               	wait_ticks:
+  22 0024 4E56 0000 		link.w %fp,#0
+  23 0028 222E 0008 		move.l 8(%fp),%d1
+  24 002c 2079 0000 		move.l timer_ticks,%a0
+  24      0000 
+  25 0032 6012      		jbra .L18
+  26               	.L9:
+  27 0034 2039 0000 		move.l timer_ticks,%d0
+  27      0000 
+  28 003a B1C0      		cmp.l %d0,%a0
+  29 003c 6708      		jbeq .L18
+  30 003e 2079 0000 		move.l timer_ticks,%a0
+  30      0000 
+  31 0044 5381      		subq.l #1,%d1
+  32               	.L18:
+  33 0046 4A81      		tst.l %d1
+  34 0048 6EEA      		jbgt .L9
+  35 004a 4E5E      		unlk %fp
+  36 004c 4E75      		rts
+  37               		.size	wait_ticks, .-wait_ticks
+  38               		.globl	__modsi3
+  39               		.globl	__divsi3
+  40               		.align	2
+  41               		.type	led_where, @function
+  42               	led_where:
+  43 004e 4E56 0000 		link.w %fp,#0
+  44 0052 48E7 2030 		movm.l #0x2030,-(%sp)
+  45 0056 242E 0008 		move.l 8(%fp),%d2
+  46 005a 246E 000C 		move.l 12(%fp),%a2
+  47 005e 266E 0010 		move.l 16(%fp),%a3
+  48 0062 7019      		moveq #25,%d0
+  49 0064 B082      		cmp.l %d2,%d0
+  50 0066 6D2A      		jblt .L20
+  51 0068 5382      		subq.l #1,%d2
+68K GAS  dsky.s 			page 2
+
+
+  52 006a 4878 0005 		pea 5.w
+  53 006e 2F02      		move.l %d2,-(%sp)
+  54 0070 4EB9 0000 		jbsr __modsi3
+  54      0000 
+  55 0076 508F      		addq.l #8,%sp
+  56 0078 5080      		addq.l #8,%d0
+  57 007a 2480      		move.l %d0,(%a2)
+  58 007c 4878 0005 		pea 5.w
+  59 0080 2F02      		move.l %d2,-(%sp)
+  60 0082 4EB9 0000 		jbsr __divsi3
+  60      0000 
+  61 0088 508F      		addq.l #8,%sp
+  62 008a 7201      		moveq #1,%d1
+  63 008c E1A9      		lsl.l %d0,%d1
+  64 008e 2681      		move.l %d1,(%a3)
+  65 0090 600A      		jbra .L23
+  66               	.L20:
+  67 0092 70EE      		moveq #-18,%d0
+  68 0094 D082      		add.l %d2,%d0
+  69 0096 2480      		move.l %d0,(%a2)
+  70 0098 7020      		moveq #32,%d0
+  71 009a 2680      		move.l %d0,(%a3)
+  72               	.L23:
+  73 009c 4CEE 0C04 		movm.l -12(%fp),#0xc04
+  73      FFF4 
+  74 00a2 4E5E      		unlk %fp
+  75 00a4 4E75      		rts
+  76               		.size	led_where, .-led_where
+  77               		.align	2
+  78               		.type	led, @function
+  79               	led:
+  80 00a6 4E56 FFF8 		link.w %fp,#-8
+  81 00aa 486E FFF8 		pea -8(%fp)
+  82 00ae 486E FFFC 		pea -4(%fp)
+  83 00b2 2F2E 0008 		move.l 8(%fp),-(%sp)
+  84 00b6 6196      		jbsr led_where
+  85 00b8 4FEF 000C 		lea (12,%sp),%sp
+  86 00bc 222E FFFC 		move.l -4(%fp),%d1
+  87 00c0 41F9 0000 		lea disp,%a0
+  87      0000 
+  88 00c6 202E FFF8 		move.l -8(%fp),%d0
+  89 00ca 4AAE 000C 		tst.l 12(%fp)
+  90 00ce 6706      		jbeq .L25
+  91 00d0 8130 1800 		or.b %d0,(%a0,%d1.l)
+  92 00d4 6006      		jbra .L28
+  93               	.L25:
+  94 00d6 4600      		not.b %d0
+  95 00d8 C130 1800 		and.b %d0,(%a0,%d1.l)
+  96               	.L28:
+  97 00dc 4E5E      		unlk %fp
+  98 00de 4E75      		rts
+  99               		.size	led, .-led
+ 100               		.align	2
+ 101               		.type	beep, @function
+ 102               	beep:
+ 103 00e0 4E56 0000 		link.w %fp,#0
+ 104 00e4 48E7 2030 		movm.l #0x2030,-(%sp)
+68K GAS  dsky.s 			page 3
+
+
+ 105 00e8 45F9 0000 		lea disp+15,%a2
+ 105      0000 
+ 106 00ee 1412      		move.b (%a2),%d2
+ 107 00f0 0002 0020 		or.b #32,%d2
+ 108 00f4 1482      		move.b %d2,(%a2)
+ 109 00f6 47FA FF08 		lea show,%a3
+ 110 00fa 4E93      		jbsr (%a3)
+ 111 00fc 4878 0001 		pea 1.w
+ 112 0100 6100 FF22 		jbsr wait_ticks
+ 113 0104 0202 FFDF 		and.b #-33,%d2
+ 114 0108 1482      		move.b %d2,(%a2)
+ 115 010a 4E93      		jbsr (%a3)
+ 116 010c 588F      		addq.l #4,%sp
+ 117 010e 4CEE 0C04 		movm.l -12(%fp),#0xc04
+ 117      FFF4 
+ 118 0114 4E5E      		unlk %fp
+ 119 0116 4E75      		rts
+ 120               		.size	beep, .-beep
+ 121               		.align	2
+ 122               		.type	keys_waiting, @function
+ 123               	keys_waiting:
+ 124 0118 4E56 0000 		link.w %fp,#0
+ 125 011c 1038 8007 		move.b -32761.w,%d0
+ 126 0120 7200      		moveq #0,%d1
+ 127 0122 1200      		move.b %d0,%d1
+ 128 0124 7030      		moveq #48,%d0
+ 129 0126 C081      		and.l %d1,%d0
+ 130 0128 670A      		jbeq .L32
+ 131 012a 11FC FFCE 		move.b #-50,-32761.w
+ 131      8007 
+ 132 0130 7000      		moveq #0,%d0
+ 133 0132 6004      		jbra .L34
+ 134               	.L32:
+ 135 0134 7007      		moveq #7,%d0
+ 136 0136 C081      		and.l %d1,%d0
+ 137               	.L34:
+ 138 0138 4E5E      		unlk %fp
+ 139 013a 4E75      		rts
+ 140               		.size	keys_waiting, .-keys_waiting
+ 141               		.align	2
+ 142               		.type	getcode, @function
+ 143               	getcode:
+ 144 013c 4E56 0000 		link.w %fp,#0
+ 145 0140 61D6      		jbsr keys_waiting
+ 146 0142 4A80      		tst.l %d0
+ 147 0144 6604      		jbne .L37
+ 148 0146 70FF      		moveq #-1,%d0
+ 149 0148 6010      		jbra .L39
+ 150               	.L37:
+ 151 014a 11FC 0040 		move.b #64,-32761.w
+ 151      8007 
+ 152 0150 1038 8006 		move.b -32762.w,%d0
+ 153 0154 0280 0000 		and.l #255,%d0
+ 153      00FF 
+ 154               	.L39:
+ 155 015a 4E5E      		unlk %fp
+ 156 015c 4E75      		rts
+68K GAS  dsky.s 			page 4
+
+
+ 157               		.size	getcode, .-getcode
+ 158               		.align	2
+ 159               		.type	keynum, @function
+ 160               	keynum:
+ 161 015e 4E56 0000 		link.w %fp,#0
+ 162 0162 2F02      		move.l %d2,-(%sp)
+ 163 0164 202E 0008 		move.l 8(%fp),%d0
+ 164 0168 2200      		move.l %d0,%d1
+ 165 016a E681      		asr.l #3,%d1
+ 166 016c 7407      		moveq #7,%d2
+ 167 016e C282      		and.l %d2,%d1
+ 168 0170 143C 0004 		move.b #4,%d2
+ 169 0174 B481      		cmp.l %d1,%d2
+ 170 0176 6D26      		jblt .L42
+ 171 0178 143C 0007 		move.b #7,%d2
+ 172 017c C480      		and.l %d0,%d2
+ 173 017e 7005      		moveq #5,%d0
+ 174 0180 B082      		cmp.l %d2,%d0
+ 175 0182 6D1A      		jblt .L42
+ 176 0184 2001      		move.l %d1,%d0
+ 177 0186 D081      		add.l %d1,%d0
+ 178 0188 D081      		add.l %d1,%d0
+ 179 018a 2040      		move.l %d0,%a0
+ 180 018c D1C0      		add.l %d0,%a0
+ 181 018e D1FC 0000 		add.l #keymap,%a0
+ 181      0000 
+ 182 0194 1030 2800 		move.b (%a0,%d2.l),%d0
+ 183 0198 4880      		ext.w %d0
+ 184 019a 3040      		move.w %d0,%a0
+ 185 019c 6004      		jbra .L45
+ 186               	.L42:
+ 187 019e 307C FFFF 		move.w #-1,%a0
+ 188               	.L45:
+ 189 01a2 2008      		move.l %a0,%d0
+ 190 01a4 241F      		move.l (%sp)+,%d2
+ 191 01a6 4E5E      		unlk %fp
+ 192 01a8 4E75      		rts
+ 193               		.size	keynum, .-keynum
+ 194               		.align	2
+ 195               		.type	getkey, @function
+ 196               	getkey:
+ 197 01aa 4E56 0000 		link.w %fp,#0
+ 198 01ae 618C      		jbsr getcode
+ 199 01b0 4A80      		tst.l %d0
+ 200 01b2 6C04      		jbge .L48
+ 201 01b4 70FF      		moveq #-1,%d0
+ 202 01b6 6006      		jbra .L50
+ 203               	.L48:
+ 204 01b8 2F00      		move.l %d0,-(%sp)
+ 205 01ba 61A2      		jbsr keynum
+ 206 01bc 588F      		addq.l #4,%sp
+ 207               	.L50:
+ 208 01be 4E5E      		unlk %fp
+ 209 01c0 4E75      		rts
+ 210               		.size	getkey, .-getkey
+ 211               		.align	2
+ 212               		.globl	dsky_present
+68K GAS  dsky.s 			page 5
+
+
+ 213               		.type	dsky_present, @function
+ 214               	dsky_present:
+ 215 01c2 4E56 0000 		link.w %fp,#0
+ 216 01c6 7000      		moveq #0,%d0
+ 217 01c8 1039 0000 		move.b present,%d0
+ 217      0000 
+ 218 01ce 4E5E      		unlk %fp
+ 219 01d0 4E75      		rts
+ 220               		.size	dsky_present, .-dsky_present
+ 221               		.align	2
+ 222               		.globl	dsky_text
+ 223               		.type	dsky_text, @function
+ 224               	dsky_text:
+ 225 01d2 4E56 0000 		link.w %fp,#0
+ 226 01d6 2F0A      		move.l %a2,-(%sp)
+ 227 01d8 2F02      		move.l %d2,-(%sp)
+ 228 01da 246E 0008 		move.l 8(%fp),%a2
+ 229 01de 41F9 0000 		lea disp,%a0
+ 229      0000 
+ 230               	.L55:
+ 231 01e4 4218      		clr.b (%a0)+
+ 232 01e6 B1FC 0000 		cmp.l #disp+8,%a0
+ 232      0000 
+ 233 01ec 66F6      		jbne .L55
+ 234 01ee 7200      		moveq #0,%d1
+ 235 01f0 605E      		jbra .L57
+ 236               	.L58:
+ 237 01f2 0C00 002E 		cmp.b #46,%d0
+ 238 01f6 6616      		jbne .L59
+ 239 01f8 4A81      		tst.l %d1
+ 240 01fa 6604      		jbne .L61
+ 241 01fc 123C 0001 		move.b #1,%d1
+ 242               	.L61:
+ 243 0200 41F9 0000 		lea disp,%a0
+ 243      0000 
+ 244 0206 0030 FF80 		or.b #-128,-1(%a0,%d1.l)
+ 244      18FF 
+ 245 020c 6040      		jbra .L63
+ 246               	.L59:
+ 247 020e 7408      		moveq #8,%d2
+ 248 0210 B481      		cmp.l %d1,%d2
+ 249 0212 6746      		jbeq .L64
+ 250 0214 4880      		ext.w %d0
+ 251 0216 3240      		move.w %d0,%a1
+ 252 0218 41E9 FF9F 		lea (-97,%a1),%a0
+ 253 021c 7019      		moveq #25,%d0
+ 254 021e B088      		cmp.l %a0,%d0
+ 255 0220 6508      		jbcs .L66
+ 256 0222 2409      		move.l %a1,%d2
+ 257 0224 0A42 0020 		eor.w #32,%d2
+ 258 0228 2242      		move.l %d2,%a1
+ 259               	.L66:
+ 260 022a 41E9 FFE0 		lea (-32,%a1),%a0
+ 261 022e 703F      		moveq #63,%d0
+ 262 0230 B088      		cmp.l %a0,%d0
+ 263 0232 6404      		jbcc .L68
+ 264 0234 4200      		clr.b %d0
+68K GAS  dsky.s 			page 6
+
+
+ 265 0236 600A      		jbra .L70
+ 266               	.L68:
+ 267 0238 41F9 0000 		lea font,%a0
+ 267      0000 
+ 268 023e 1030 98E0 		move.b -32(%a0,%a1.l),%d0
+ 269               	.L70:
+ 270 0242 41F9 0000 		lea disp,%a0
+ 270      0000 
+ 271 0248 1180 1800 		move.b %d0,(%a0,%d1.l)
+ 272 024c 5281      		addq.l #1,%d1
+ 273               	.L63:
+ 274 024e 528A      		addq.l #1,%a2
+ 275               	.L57:
+ 276 0250 1012      		move.b (%a2),%d0
+ 277 0252 6706      		jbeq .L64
+ 278 0254 7408      		moveq #8,%d2
+ 279 0256 B481      		cmp.l %d1,%d2
+ 280 0258 6C98      		jbge .L58
+ 281               	.L64:
+ 282 025a 4A39 0000 		tst.b present
+ 282      0000 
+ 283 0260 6704      		jbeq .L74
+ 284 0262 6100 FD9C 		jbsr show
+ 285               	.L74:
+ 286 0266 242E FFF8 		move.l -8(%fp),%d2
+ 287 026a 246E FFFC 		move.l -4(%fp),%a2
+ 288 026e 4E5E      		unlk %fp
+ 289 0270 4E75      		rts
+ 290               		.size	dsky_text, .-dsky_text
+ 291               		.align	2
+ 292               		.type	put_num, @function
+ 293               	put_num:
+ 294 0272 4E56 0000 		link.w %fp,#0
+ 295 0276 48E7 3820 		movm.l #0x3820,-(%sp)
+ 296 027a 262E 000C 		move.l 12(%fp),%d3
+ 297 027e 206E 0010 		move.l 16(%fp),%a0
+ 298 0282 2808      		move.l %a0,%d4
+ 299 0284 5384      		subq.l #1,%d4
+ 300 0286 D1EE 0008 		add.l 8(%fp),%a0
+ 301 028a 45E8 FFFF 		lea (-1,%a0),%a2
+ 302 028e 2404      		move.l %d4,%d2
+ 303 0290 6036      		jbra .L78
+ 304               	.L79:
+ 305 0292 4A83      		tst.l %d3
+ 306 0294 6E04      		jbgt .L80
+ 307 0296 B882      		cmp.l %d2,%d4
+ 308 0298 6626      		jbne .L82
+ 309               	.L80:
+ 310 029a 4878 000A 		pea 10.w
+ 311 029e 2F03      		move.l %d3,-(%sp)
+ 312 02a0 4EB9 0000 		jbsr __modsi3
+ 312      0000 
+ 313 02a6 508F      		addq.l #8,%sp
+ 314 02a8 0600 0030 		add.b #48,%d0
+ 315 02ac 1480      		move.b %d0,(%a2)
+ 316 02ae 4878 000A 		pea 10.w
+ 317 02b2 2F03      		move.l %d3,-(%sp)
+68K GAS  dsky.s 			page 7
+
+
+ 318 02b4 4EB9 0000 		jbsr __divsi3
+ 318      0000 
+ 319 02ba 508F      		addq.l #8,%sp
+ 320 02bc 2600      		move.l %d0,%d3
+ 321 02be 6004      		jbra .L83
+ 322               	.L82:
+ 323 02c0 14BC 0020 		move.b #32,(%a2)
+ 324               	.L83:
+ 325 02c4 5382      		subq.l #1,%d2
+ 326 02c6 538A      		subq.l #1,%a2
+ 327               	.L78:
+ 328 02c8 4A82      		tst.l %d2
+ 329 02ca 6CC6      		jbge .L79
+ 330 02cc 4CEE 041C 		movm.l -16(%fp),#0x41c
+ 330      FFF0 
+ 331 02d2 4E5E      		unlk %fp
+ 332 02d4 4E75      		rts
+ 333               		.size	put_num, .-put_num
+ 334               		.align	2
+ 335               		.type	menu_leds, @function
+ 336               	menu_leds:
+ 337 02d6 4E56 0000 		link.w %fp,#0
+ 338 02da 2F0A      		move.l %a2,-(%sp)
+ 339 02dc 41F9 0000 		lea disp+8,%a0
+ 339      0000 
+ 340               	.L87:
+ 341 02e2 4218      		clr.b (%a0)+
+ 342 02e4 B1FC 0000 		cmp.l #disp+16,%a0
+ 342      0000 
+ 343 02ea 66F6      		jbne .L87
+ 344 02ec 4878 0001 		pea 1.w
+ 345 02f0 4878 0009 		pea 9.w
+ 346 02f4 45FA FDB0 		lea led,%a2
+ 347 02f8 4E92      		jbsr (%a2)
+ 348 02fa 4878 0001 		pea 1.w
+ 349 02fe 4878 000E 		pea 14.w
+ 350 0302 4E92      		jbsr (%a2)
+ 351 0304 4878 0001 		pea 1.w
+ 352 0308 4878 001A 		pea 26.w
+ 353 030c 4E92      		jbsr (%a2)
+ 354 030e 4878 0001 		pea 1.w
+ 355 0312 4878 001C 		pea 28.w
+ 356 0316 4E92      		jbsr (%a2)
+ 357 0318 4FEF 001C 		lea (28,%sp),%sp
+ 358 031c 2EBC 0000 		move.l #1,(%sp)
+ 358      0001 
+ 359 0322 4878 001D 		pea 29.w
+ 360 0326 4E92      		jbsr (%a2)
+ 361 0328 508F      		addq.l #8,%sp
+ 362 032a 246E FFFC 		move.l -4(%fp),%a2
+ 363 032e 4E5E      		unlk %fp
+ 364 0330 4E75      		rts
+ 365               		.size	menu_leds, .-menu_leds
+ 366               		.align	2
+ 367               		.globl	dsky_bios
+ 368               		.type	dsky_bios, @function
+ 369               	dsky_bios:
+68K GAS  dsky.s 			page 8
+
+
+ 370 0332 4E56 FFF8 		link.w %fp,#-8
+ 371 0336 48E7 3C30 		movm.l #0x3c30,-(%sp)
+ 372 033a 206E 0008 		move.l 8(%fp),%a0
+ 373 033e 242E 000C 		move.l 12(%fp),%d2
+ 374 0342 2A2E 0010 		move.l 16(%fp),%d5
+ 375 0346 222E 0014 		move.l 20(%fp),%d1
+ 376 034a 226E 0018 		move.l 24(%fp),%a1
+ 377 034e 266E 001C 		move.l 28(%fp),%a3
+ 378 0352 7018      		moveq #24,%d0
+ 379 0354 B088      		cmp.l %a0,%d0
+ 380 0356 6614      		jbne .L93
+ 381 0358 7000      		moveq #0,%d0
+ 382 035a 1039 0000 		move.b present,%d0
+ 382      0000 
+ 383 0360 2680      		move.l %d0,(%a3)
+ 384 0362 7206      		moveq #6,%d1
+ 385 0364 2741 0004 		move.l %d1,4(%a3)
+ 386 0368 6000 0160 		jbra .L160
+ 387               	.L93:
+ 388 036c 70FF      		moveq #-1,%d0
+ 389 036e 2680      		move.l %d0,(%a3)
+ 390 0370 4A39 0000 		tst.b present
+ 390      0000 
+ 391 0376 6700 01DE 		jbeq .L96
+ 392 037a 41E8 FFE7 		lea (-25,%a0),%a0
+ 393 037e 7006      		moveq #6,%d0
+ 394 0380 B088      		cmp.l %a0,%d0
+ 395 0382 6500 01D2 		jbcs .L96
+ 396 0386 D1C8      		add.l %a0,%a0
+ 397               		.set .LI105,.+2
+ 398 0388 303B 8806 		move.w .L105-.LI105.b(%pc,%a0.l),%d0
+ 399 038c 4EFB 0002 		jmp %pc@(2,%d0:w)
+ 400               		.align	2
+ 401               		.swbeg	&7
+ 402               	.L105:
+ 403 0390 000E      		.word .L98-.L105
+ 404 0392 0086      		.word .L99-.L105
+ 405 0394 00A4      		.word .L100-.L105
+ 406 0396 0140      		.word .L101-.L105
+ 407 0398 0176      		.word .L102-.L105
+ 408 039a 017E      		.word .L149-.L105
+ 409 039c 01B8      		.word .L104-.L105
+ 410               	.L98:
+ 411 039e 4A81      		tst.l %d1
+ 412 03a0 6606      		jbne .L106
+ 413 03a2 7008      		moveq #8,%d0
+ 414 03a4 7600      		moveq #0,%d3
+ 415 03a6 6028      		jbra .L108
+ 416               	.L106:
+ 417 03a8 2601      		move.l %d1,%d3
+ 418 03aa E083      		asr.l #8,%d3
+ 419 03ac 7000      		moveq #0,%d0
+ 420 03ae 4600      		not.b %d0
+ 421 03b0 C680      		and.l %d0,%d3
+ 422 03b2 103C 0007 		move.b #7,%d0
+ 423 03b6 B083      		cmp.l %d3,%d0
+ 424 03b8 6D00 019C 		jblt .L96
+68K GAS  dsky.s 			page 9
+
+
+ 425 03bc 103C FFFF 		move.b #-1,%d0
+ 426 03c0 C081      		and.l %d1,%d0
+ 427 03c2 6F00 0192 		jble .L96
+ 428 03c6 D083      		add.l %d3,%d0
+ 429 03c8 7208      		moveq #8,%d1
+ 430 03ca B280      		cmp.l %d0,%d1
+ 431 03cc 6D00 0188 		jblt .L96
+ 432               	.L108:
+ 433 03d0 2200      		move.l %d0,%d1
+ 434 03d2 5381      		subq.l #1,%d1
+ 435 03d4 2441      		move.l %d1,%a2
+ 436 03d6 D5FC 0000 		add.l #disp,%a2
+ 436      0000 
+ 437 03dc 6032      		jbra .L111
+ 438               	.L112:
+ 439 03de 700F      		moveq #15,%d0
+ 440 03e0 C082      		and.l %d2,%d0
+ 441 03e2 2040      		move.l %d0,%a0
+ 442 03e4 7009      		moveq #9,%d0
+ 443 03e6 B088      		cmp.l %a0,%d0
+ 444 03e8 6D06      		jblt .L113
+ 445 03ea 43E8 0010 		lea (16,%a0),%a1
+ 446 03ee 6004      		jbra .L115
+ 447               	.L113:
+ 448 03f0 43E8 0017 		lea (23,%a0),%a1
+ 449               	.L115:
+ 450 03f4 41F9 0000 		lea font,%a0
+ 450      0000 
+ 451 03fa 1031 8800 		move.b (%a1,%a0.l),%d0
+ 452 03fe 1480      		move.b %d0,(%a2)
+ 453 0400 0305      		btst %d1,%d5
+ 454 0402 6706      		jbeq .L116
+ 455 0404 0000 FF80 		or.b #-128,%d0
+ 456 0408 1480      		move.b %d0,(%a2)
+ 457               	.L116:
+ 458 040a E882      		asr.l #4,%d2
+ 459 040c 5381      		subq.l #1,%d1
+ 460 040e 538A      		subq.l #1,%a2
+ 461               	.L111:
+ 462 0410 B681      		cmp.l %d1,%d3
+ 463 0412 6FCA      		jble .L112
+ 464 0414 6016      		jbra .L159
+ 465               	.L99:
+ 466 0416 7000      		moveq #0,%d0
+ 467               	.L120:
+ 468 0418 41F9 0000 		lea disp,%a0
+ 468      0000 
+ 469 041e 11B1 0800 		move.b (%a1,%d0.l),(%a0,%d0.l)
+ 469      0800 
+ 470 0424 5280      		addq.l #1,%d0
+ 471 0426 7208      		moveq #8,%d1
+ 472 0428 B280      		cmp.l %d0,%d1
+ 473 042a 66EC      		jbne .L120
+ 474               	.L159:
+ 475 042c 6100 FBD2 		jbsr show
+ 476 0430 6000 011E 		jbra .L119
+ 477               	.L100:
+68K GAS  dsky.s 			page 10
+
+
+ 478 0434 7800      		moveq #0,%d4
+ 479 0436 7601      		moveq #1,%d3
+ 480               	.L122:
+ 481 0438 486E FFF8 		pea -8(%fp)
+ 482 043c 486E FFFC 		pea -4(%fp)
+ 483 0440 2F03      		move.l %d3,-(%sp)
+ 484 0442 6100 FC0A 		jbsr led_where
+ 485 0446 41F9 0000 		lea disp,%a0
+ 485      0000 
+ 486 044c 202E FFFC 		move.l -4(%fp),%d0
+ 487 0450 1030 0800 		move.b (%a0,%d0.l),%d0
+ 488 0454 0280 0000 		and.l #255,%d0
+ 488      00FF 
+ 489 045a C0AE FFF8 		and.l -8(%fp),%d0
+ 490 045e 4FEF 000C 		lea (12,%sp),%sp
+ 491 0462 670A      		jbeq .L123
+ 492 0464 2203      		move.l %d3,%d1
+ 493 0466 5381      		subq.l #1,%d1
+ 494 0468 7001      		moveq #1,%d0
+ 495 046a E3A8      		lsl.l %d1,%d0
+ 496 046c 8880      		or.l %d0,%d4
+ 497               	.L123:
+ 498 046e 5283      		addq.l #1,%d3
+ 499 0470 7021      		moveq #33,%d0
+ 500 0472 B083      		cmp.l %d3,%d0
+ 501 0474 66C2      		jbne .L122
+ 502 0476 7201      		moveq #1,%d1
+ 503 0478 B285      		cmp.l %d5,%d1
+ 504 047a 671A      		jbeq .L127
+ 505 047c 6D08      		jblt .L130
+ 506 047e 4A85      		tst.l %d5
+ 507 0480 6720      		jbeq .L131
+ 508 0482 6000 00D2 		jbra .L96
+ 509               	.L130:
+ 510 0486 7002      		moveq #2,%d0
+ 511 0488 B085      		cmp.l %d5,%d0
+ 512 048a 670E      		jbeq .L128
+ 513 048c 7203      		moveq #3,%d1
+ 514 048e B285      		cmp.l %d5,%d1
+ 515 0490 6600 00C4 		jbne .L96
+ 516 0494 600A      		jbra .L129
+ 517               	.L127:
+ 518 0496 8484      		or.l %d4,%d2
+ 519 0498 6008      		jbra .L131
+ 520               	.L128:
+ 521 049a 4682      		not.l %d2
+ 522 049c C484      		and.l %d4,%d2
+ 523 049e 6002      		jbra .L131
+ 524               	.L129:
+ 525 04a0 B982      		eor.l %d4,%d2
+ 526               	.L131:
+ 527 04a2 7601      		moveq #1,%d3
+ 528               	.L132:
+ 529 04a4 2003      		move.l %d3,%d0
+ 530 04a6 5380      		subq.l #1,%d0
+ 531 04a8 2202      		move.l %d2,%d1
+ 532 04aa E0A9      		lsr.l %d0,%d1
+68K GAS  dsky.s 			page 11
+
+
+ 533 04ac 2001      		move.l %d1,%d0
+ 534 04ae 7201      		moveq #1,%d1
+ 535 04b0 C280      		and.l %d0,%d1
+ 536 04b2 2F01      		move.l %d1,-(%sp)
+ 537 04b4 2F03      		move.l %d3,-(%sp)
+ 538 04b6 6100 FBEE 		jbsr led
+ 539 04ba 5283      		addq.l #1,%d3
+ 540 04bc 508F      		addq.l #8,%sp
+ 541 04be 7021      		moveq #33,%d0
+ 542 04c0 B083      		cmp.l %d3,%d0
+ 543 04c2 66E0      		jbne .L132
+ 544               	.L161:
+ 545 04c4 6100 FB3A 		jbsr show
+ 546 04c8 2682      		move.l %d2,(%a3)
+ 547               	.L160:
+ 548 04ca 7000      		moveq #0,%d0
+ 549 04cc 6000 008A 		jbra .L95
+ 550               	.L101:
+ 551 04d0 1239 0000 		move.b disp+15,%d1
+ 551      0000 
+ 552 04d6 7001      		moveq #1,%d0
+ 553 04d8 B082      		cmp.l %d2,%d0
+ 554 04da 6414      		jbcc .L136
+ 555 04dc 7002      		moveq #2,%d0
+ 556 04de B082      		cmp.l %d2,%d0
+ 557 04e0 6674      		jbne .L96
+ 558 04e2 0801 0005 		btst #5,%d1
+ 559 04e6 57C0      		seq %d0
+ 560 04e8 4880      		ext.w %d0
+ 561 04ea 3400      		move.w %d0,%d2
+ 562 04ec 48C2      		ext.l %d2
+ 563 04ee 4482      		neg.l %d2
+ 564               	.L136:
+ 565 04f0 4A82      		tst.l %d2
+ 566 04f2 6706      		jbeq .L138
+ 567 04f4 0001 0020 		or.b #32,%d1
+ 568 04f8 6004      		jbra .L158
+ 569               	.L138:
+ 570 04fa 0201 FFDF 		and.b #-33,%d1
+ 571               	.L158:
+ 572 04fe 13C1 0000 		move.b %d1,disp+15
+ 572      0000 
+ 573 0504 60BE      		jbra .L161
+ 574               	.L102:
+ 575 0506 6100 FC10 		jbsr keys_waiting
+ 576 050a 2680      		move.l %d0,(%a3)
+ 577 050c 60BC      		jbra .L160
+ 578               	.L149:
+ 579 050e 6100 FC2C 		jbsr getcode
+ 580 0512 2400      		move.l %d0,%d2
+ 581 0514 6DF8      		jblt .L149
+ 582 0516 2F00      		move.l %d0,-(%sp)
+ 583 0518 6100 FC44 		jbsr keynum
+ 584 051c 588F      		addq.l #4,%sp
+ 585 051e 263C 0000 		move.l #256,%d3
+ 585      0100 
+ 586 0524 0802 0006 		btst #6,%d2
+68K GAS  dsky.s 			page 12
+
+
+ 587 0528 6702      		jbeq .L144
+ 588 052a 4243      		clr.w %d3
+ 589               	.L144:
+ 590 052c 223C 0000 		move.l #512,%d1
+ 590      0200 
+ 591 0532 4A02      		tst.b %d2
+ 592 0534 6C02      		jbge .L147
+ 593 0536 4241      		clr.w %d1
+ 594               	.L147:
+ 595 0538 8200      		or.b %d0,%d1
+ 596 053a 8681      		or.l %d1,%d3
+ 597 053c 4842      		swap %d2
+ 598 053e 4242      		clr.w %d2
+ 599 0540 8682      		or.l %d2,%d3
+ 600 0542 2743 0004 		move.l %d3,4(%a3)
+ 601 0546 6008      		jbra .L119
+ 602               	.L104:
+ 603 0548 2F09      		move.l %a1,-(%sp)
+ 604 054a 6100 FC86 		jbsr dsky_text
+ 605 054e 588F      		addq.l #4,%sp
+ 606               	.L119:
+ 607 0550 4293      		clr.l (%a3)
+ 608 0552 6000 FF76 		jbra .L160
+ 609               	.L96:
+ 610 0556 7001      		moveq #1,%d0
+ 611               	.L95:
+ 612 0558 4CEE 0C3C 		movm.l -32(%fp),#0xc3c
+ 612      FFE0 
+ 613 055e 4E5E      		unlk %fp
+ 614 0560 4E75      		rts
+ 615               		.size	dsky_bios, .-dsky_bios
+ 616               		.section	.rodata.str1.1,"aMS",@progbits,1
+ 617               	.LC0:
+ 618 0000 00        		.string	""
+ 619               		.text
+ 620               		.align	2
+ 621               		.type	scan_files, @function
+ 622               	scan_files:
+ 623 0562 4E56 FFCC 		link.w %fp,#-52
+ 624 0566 48E7 3830 		movm.l #0x3830,-(%sp)
+ 625 056a 282E 0008 		move.l 8(%fp),%d4
+ 626 056e 4879 0000 		pea .LC0
+ 626      0000 
+ 627 0574 486E FFCE 		pea -50(%fp)
+ 628 0578 4EB9 0000 		jbsr f_opendir
+ 628      0000 
+ 629 057e 508F      		addq.l #8,%sp
+ 630 0580 4A80      		tst.l %d0
+ 631 0582 6706      		jbeq .L163
+ 632 0584 7600      		moveq #0,%d3
+ 633 0586 6000 0092 		jbra .L165
+ 634               	.L163:
+ 635 058a 7600      		moveq #0,%d3
+ 636 058c 605A      		jbra .L166
+ 637               	.L167:
+ 638 058e 102E FFF2 		move.b -14(%fp),%d0
+ 639 0592 7216      		moveq #22,%d1
+68K GAS  dsky.s 			page 13
+
+
+ 640 0594 C081      		and.l %d1,%d0
+ 641 0596 6636      		jbne .L168
+ 642 0598 4878 002E 		pea 46.w
+ 643 059c 486E FFF3 		pea -13(%fp)
+ 644 05a0 4EB9 0000 		jbsr strchr
+ 644      0000 
+ 645 05a6 508F      		addq.l #8,%sp
+ 646 05a8 2640      		move.l %d0,%a3
+ 647 05aa 45F9 0000 		lea exts,%a2
+ 647      0000 
+ 648 05b0 4A80      		tst.l %d0
+ 649 05b2 6616      		jbne .L171
+ 650 05b4 6018      		jbra .L168
+ 651               	.L172:
+ 652 05b6 2F00      		move.l %d0,-(%sp)
+ 653 05b8 486B 0001 		pea 1(%a3)
+ 654 05bc 4EB9 0000 		jbsr my_strcasecmp
+ 654      0000 
+ 655 05c2 588A      		addq.l #4,%a2
+ 656 05c4 508F      		addq.l #8,%sp
+ 657 05c6 4A80      		tst.l %d0
+ 658 05c8 6746      		jbeq .L173
+ 659               	.L171:
+ 660 05ca 2012      		move.l (%a2),%d0
+ 661 05cc 66E8      		jbne .L172
+ 662               	.L168:
+ 663 05ce 2403      		move.l %d3,%d2
+ 664 05d0 6014      		jbra .L174
+ 665               	.L175:
+ 666 05d2 486E FFF3 		pea -13(%fp)
+ 667 05d6 2F2E 000C 		move.l 12(%fp),-(%sp)
+ 668 05da 4EB9 0000 		jbsr strcpy
+ 668      0000 
+ 669 05e0 2602      		move.l %d2,%d3
+ 670 05e2 508F      		addq.l #8,%sp
+ 671 05e4 601C      		jbra .L176
+ 672               	.L174:
+ 673 05e6 2602      		move.l %d2,%d3
+ 674               	.L166:
+ 675 05e8 486E FFEA 		pea -22(%fp)
+ 676 05ec 486E FFCE 		pea -50(%fp)
+ 677 05f0 4EB9 0000 		jbsr f_readdir
+ 677      0000 
+ 678 05f6 508F      		addq.l #8,%sp
+ 679 05f8 4A80      		tst.l %d0
+ 680 05fa 6606      		jbne .L176
+ 681 05fc 4A2E FFF3 		tst.b -13(%fp)
+ 682 0600 668C      		jbne .L167
+ 683               	.L176:
+ 684 0602 486E FFCE 		pea -50(%fp)
+ 685 0606 4EB9 0000 		jbsr f_closedir
+ 685      0000 
+ 686 060c 588F      		addq.l #4,%sp
+ 687 060e 600A      		jbra .L165
+ 688               	.L173:
+ 689 0610 2403      		move.l %d3,%d2
+ 690 0612 5282      		addq.l #1,%d2
+68K GAS  dsky.s 			page 14
+
+
+ 691 0614 B883      		cmp.l %d3,%d4
+ 692 0616 66CE      		jbne .L174
+ 693 0618 60B8      		jbra .L175
+ 694               	.L165:
+ 695 061a 2003      		move.l %d3,%d0
+ 696 061c 4CEE 0C1C 		movm.l -72(%fp),#0xc1c
+ 696      FFB8 
+ 697 0622 4E5E      		unlk %fp
+ 698 0624 4E75      		rts
+ 699               		.size	scan_files, .-scan_files
+ 700               		.section	.rodata.str1.1
+ 701               	.LC1:
+ 702 0001 6249 4F53 		.string	"bIOS 10.3"
+ 702      2031 302E 
+ 702      3300 
+ 703               		.text
+ 704               		.align	2
+ 705               		.globl	dsky_start
+ 706               		.type	dsky_start, @function
+ 707               	dsky_start:
+ 708 0626 4E56 0000 		link.w %fp,#0
+ 709 062a 48E7 3C00 		movm.l #0x3c00,-(%sp)
+ 710 062e 4239 0000 		clr.b present
+ 710      0000 
+ 711 0634 11FC 0034 		move.b #52,-32761.w
+ 711      8007 
+ 712 063a 11FC 0008 		move.b #8,-32761.w
+ 712      8007 
+ 713 0640 7655      		moveq #85,%d3
+ 714 0642 7801      		moveq #1,%d4
+ 715               	.L180:
+ 716 0644 11FC FF90 		move.b #-112,-32761.w
+ 716      8007 
+ 717 064a 7200      		moveq #0,%d1
+ 718               	.L181:
+ 719 064c 1003      		move.b %d3,%d0
+ 720 064e B300      		eor.b %d1,%d0
+ 721 0650 11C0 8006 		move.b %d0,-32762.w
+ 722 0654 5281      		addq.l #1,%d1
+ 723 0656 7010      		moveq #16,%d0
+ 724 0658 B081      		cmp.l %d1,%d0
+ 725 065a 66F0      		jbne .L181
+ 726 065c 1A03      		move.b %d3,%d5
+ 727 065e 11FC 0070 		move.b #112,-32761.w
+ 727      8007 
+ 728 0664 7400      		moveq #0,%d2
+ 729               	.L183:
+ 730 0666 1238 8006 		move.b -32762.w,%d1
+ 731 066a 1005      		move.b %d5,%d0
+ 732 066c B500      		eor.b %d2,%d0
+ 733 066e B001      		cmp.b %d1,%d0
+ 734 0670 57C0      		seq %d0
+ 735 0672 4880      		ext.w %d0
+ 736 0674 48C0      		ext.l %d0
+ 737 0676 C880      		and.l %d0,%d4
+ 738 0678 5282      		addq.l #1,%d2
+ 739 067a 7010      		moveq #16,%d0
+68K GAS  dsky.s 			page 15
+
+
+ 740 067c B082      		cmp.l %d2,%d0
+ 741 067e 66E6      		jbne .L183
+ 742 0680 103C 0055 		move.b #85,%d0
+ 743 0684 D680      		add.l %d0,%d3
+ 744 0686 0C83 0000 		cmp.l #255,%d3
+ 744      00FF 
+ 745 068c 6706      		jbeq .L187
+ 746 068e 4A84      		tst.l %d4
+ 747 0690 6744      		jbeq .L196
+ 748 0692 60B0      		jbra .L180
+ 749               	.L187:
+ 750 0694 4A84      		tst.l %d4
+ 751 0696 673E      		jbeq .L196
+ 752 0698 11FC FFDE 		move.b #-34,-32761.w
+ 752      8007 
+ 753 069e 7200      		moveq #0,%d1
+ 754 06a0 600A      		jbra .L191
+ 755               	.L192:
+ 756 06a2 5281      		addq.l #1,%d1
+ 757 06a4 0C81 0000 		cmp.l #30000,%d1
+ 757      7530 
+ 758 06aa 6706      		jbeq .L193
+ 759               	.L191:
+ 760 06ac 1038 8007 		move.b -32761.w,%d0
+ 761 06b0 6DF0      		jblt .L192
+ 762               	.L193:
+ 763 06b2 13FC 0001 		move.b #1,present
+ 763      0000 0000 
+ 764 06ba 41F9 0000 		lea disp+8,%a0
+ 764      0000 
+ 765               	.L194:
+ 766 06c0 4218      		clr.b (%a0)+
+ 767 06c2 B1FC 0000 		cmp.l #disp+16,%a0
+ 767      0000 
+ 768 06c8 66F6      		jbne .L194
+ 769 06ca 4879 0000 		pea .LC1
+ 769      0000 
+ 770 06d0 6100 FB00 		jbsr dsky_text
+ 771 06d4 588F      		addq.l #4,%sp
+ 772               	.L196:
+ 773 06d6 4CEE 003C 		movm.l -16(%fp),#0x3c
+ 773      FFF0 
+ 774 06dc 4E5E      		unlk %fp
+ 775 06de 4E75      		rts
+ 776               		.size	dsky_start, .-dsky_start
+ 777               		.section	.rodata.str1.1
+ 778               	.LC2:
+ 779 000b 4453 4B59 		.string	"DSKY front panel: FW/BW choose, GO run, EX run in supervisor mode, CL console prompt\n"
+ 779      2066 726F 
+ 779      6E74 2070 
+ 779      616E 656C 
+ 779      3A20 4657 
+ 780               	.LC3:
+ 781 0061 2020 2573 		.string	"  %s\n"
+ 781      0A00 
+ 782               	.LC4:
+ 783 0067 4175 746F 		.string	"Auto"
+68K GAS  dsky.s 			page 16
+
+
+ 783      00
+ 784               	.LC5:
+ 785 006c 4175 746F 		.string	"Auto    "
+ 785      2020 2020 
+ 785      00
+ 786               	.LC6:
+ 787 0075 4350 4D00 		.string	"CPM"
+ 788               	.LC7:
+ 789 0079 5345 7475 		.string	"SEtuP"
+ 789      5000 
+ 790               	.LC8:
+ 791 007f 436F 6E00 		.string	"Con"
+ 792               	.LC9:
+ 793 0083 4175 746F 		.string	"Auto boot cancelled.\n"
+ 793      2062 6F6F 
+ 793      7420 6361 
+ 793      6E63 656C 
+ 793      6C65 642E 
+ 794               	.LC10:
+ 795 0099 7320 00   		.string	"s "
+ 796               	.LC11:
+ 797 009c 6370 6D00 		.string	"cpm"
+ 798               	.LC12:
+ 799 00a0 4453 4B59 		.string	"DSKY setup: EN next item, FW/BW change, digits type a value, GO save, CL cancel\n"
+ 799      2073 6574 
+ 799      7570 3A20 
+ 799      454E 206E 
+ 799      6578 7420 
+ 800               	.LC13:
+ 801 00f1 2020 2020 		.string	"        "
+ 801      2020 2020 
+ 801      00
+ 802               	.LC14:
+ 803 00fa 4F46 4600 		.string	"OFF"
+ 804               	.LC15:
+ 805 00fe 4453 4B59 		.string	"DSKY setup saved.\n"
+ 805      2073 6574 
+ 805      7570 2073 
+ 805      6176 6564 
+ 805      2E0A 00
+ 806               	.LC16:
+ 807 0111 5468 6520 		.string	"The new console baud rate takes effect at the next reset.\n"
+ 807      6E65 7720 
+ 807      636F 6E73 
+ 807      6F6C 6520 
+ 807      6261 7564 
+ 808               	.LC17:
+ 809 014c 5341 7645 		.string	"SAvEd"
+ 809      6400 
+ 810               	.LC18:
+ 811 0152 4453 4B59 		.string	"DSKY setup cancelled.\n"
+ 811      2073 6574 
+ 811      7570 2063 
+ 811      616E 6365 
+ 811      6C6C 6564 
+ 812               	.LC19:
+ 813 0169 4341 6E43 		.string	"CAnCEL"
+68K GAS  dsky.s 			page 17
+
+
+ 813      454C 00
+ 814               	.LC20:
+ 815 0170 4453 4B59 		.string	"DSKY: %s\n"
+ 815      3A20 2573 
+ 815      0A00 
+ 816               		.text
+ 817               		.align	2
+ 818               		.globl	dsky_menu
+ 819               		.type	dsky_menu, @function
+ 820               	dsky_menu:
+ 821 06e0 4E56 FFB4 		link.w %fp,#-76
+ 822 06e4 48E7 3F3C 		movm.l #0x3f3c,-(%sp)
+ 823 06e8 2C2E 0008 		move.l 8(%fp),%d6
+ 824 06ec 2E2E 0010 		move.l 16(%fp),%d7
+ 825 06f0 4A39 0000 		tst.b present
+ 825      0000 
+ 826 06f6 6700 067E 		jbeq .L205
+ 827 06fa 701F      		moveq #31,%d0
+ 828 06fc B0AE 000C 		cmp.l 12(%fp),%d0
+ 829 0700 6C00 0674 		jbge .L205
+ 830 0704 42A7      		clr.l -(%sp)
+ 831 0706 2F2E 0014 		move.l 20(%fp),-(%sp)
+ 832 070a 4EB9 0000 		jbsr f_stat
+ 832      0000 
+ 833 0710 508F      		addq.l #8,%sp
+ 834 0712 4A80      		tst.l %d0
+ 835 0714 673E      		jbeq .L208
+ 836 0716 7000      		moveq #0,%d0
+ 837 0718 6044      		jbra .L210
+ 838               	.L319:
+ 839 071a 45EE FFE1 		lea (-31,%fp),%a2
+ 840 071e 2F0A      		move.l %a2,-(%sp)
+ 841 0720 9684      		sub.l %d4,%d3
+ 842 0722 2F03      		move.l %d3,-(%sp)
+ 843 0724 6100 FE3C 		jbsr scan_files
+ 844 0728 2F0A      		move.l %a2,-(%sp)
+ 845 072a 2F06      		move.l %d6,-(%sp)
+ 846 072c 4EB9 0000 		jbsr strcat
+ 846      0000 
+ 847 0732 4FEF 0010 		lea (16,%sp),%sp
+ 848 0736 6000 05F6 		jbra .L253
+ 849               	.L320:
+ 850 073a 2F2E 0014 		move.l 20(%fp),-(%sp)
+ 851 073e 6006      		jbra .L350
+ 852               	.L321:
+ 853 0740 4879 0000 		pea .LC11
+ 853      0000 
+ 854               	.L350:
+ 855 0746 2F06      		move.l %d6,-(%sp)
+ 856 0748 4EB9 0000 		jbsr strcat
+ 856      0000 
+ 857 074e 508F      		addq.l #8,%sp
+ 858 0750 6000 05DC 		jbra .L253
+ 859               	.L208:
+ 860 0754 426E FFD0 		clr.w -48(%fp)
+ 861 0758 426E FFD2 		clr.w -46(%fp)
+ 862 075c 7001      		moveq #1,%d0
+68K GAS  dsky.s 			page 18
+
+
+ 863               	.L210:
+ 864 075e 2040      		move.l %d0,%a0
+ 865 0760 D1C0      		add.l %d0,%a0
+ 866 0762 D1C8      		add.l %a0,%a0
+ 867 0764 41F6 88D0 		lea -48(%fp,%a0.l),%a0
+ 868 0768 4250      		clr.w (%a0)
+ 869 076a 317C 0001 		move.w #1,2(%a0)
+ 869      0002 
+ 870 0770 5280      		addq.l #1,%d0
+ 871 0772 2040      		move.l %d0,%a0
+ 872 0774 D1C0      		add.l %d0,%a0
+ 873 0776 D1C8      		add.l %a0,%a0
+ 874 0778 41F6 88D0 		lea -48(%fp,%a0.l),%a0
+ 875 077c 4250      		clr.w (%a0)
+ 876 077e 317C 0002 		move.w #2,2(%a0)
+ 876      0002 
+ 877 0784 5280      		addq.l #1,%d0
+ 878 0786 2040      		move.l %d0,%a0
+ 879 0788 D1C0      		add.l %d0,%a0
+ 880 078a D1C8      		add.l %a0,%a0
+ 881 078c 41F6 88D0 		lea -48(%fp,%a0.l),%a0
+ 882 0790 4250      		clr.w (%a0)
+ 883 0792 317C 0003 		move.w #3,2(%a0)
+ 883      0002 
+ 884 0798 2800      		move.l %d0,%d4
+ 885 079a 5284      		addq.l #1,%d4
+ 886 079c 486E FFE1 		pea -31(%fp)
+ 887 07a0 4878 FFFF 		pea -1.w
+ 888 07a4 6100 FDBC 		jbsr scan_files
+ 889 07a8 2A04      		move.l %d4,%d5
+ 890 07aa DA80      		add.l %d0,%d5
+ 891 07ac 4879 0000 		pea .LC2
+ 891      0000 
+ 892 07b2 4EB9 0000 		jbsr cprintf
+ 892      0000 
+ 893 07b8 11FC FFCE 		move.b #-50,-32761.w
+ 893      8007 
+ 894 07be 6100 FB16 		jbsr menu_leds
+ 895 07c2 7600      		moveq #0,%d3
+ 896 07c4 367C 0001 		move.w #1,%a3
+ 897 07c8 72FF      		moveq #-1,%d1
+ 898 07ca 2D41 FFB6 		move.l %d1,-74(%fp)
+ 899 07ce 4FEF 000C 		lea (12,%sp),%sp
+ 900 07d2 6002      		jbra .L351
+ 901               	.L212:
+ 902 07d4 97CB      		sub.l %a3,%a3
+ 903               	.L351:
+ 904 07d6 1038 804D 		move.b -32691.w,%d0
+ 905 07da 0800 0000 		btst #0,%d0
+ 906 07de 6600 0576 		jbne .L213
+ 907 07e2 2047      		move.l %d7,%a0
+ 908 07e4 2450      		move.l (%a0),%a2
+ 909 07e6 B4FC 0000 		cmp.w #0,%a2
+ 910 07ea 674C      		jbeq .L215
+ 911 07ec 4878 0001 		pea 1.w
+ 912 07f0 4EB9 0000 		jbsr daytime_c
+ 912      0000 
+68K GAS  dsky.s 			page 19
+
+
+ 913 07f6 200A      		move.l %a2,%d0
+ 914 07f8 9081      		sub.l %d1,%d0
+ 915 07fa 588F      		addq.l #4,%sp
+ 916 07fc 4A80      		tst.l %d0
+ 917 07fe 6E2C      		jbgt .L217
+ 918 0800 2047      		move.l %d7,%a0
+ 919 0802 4290      		clr.l (%a0)
+ 920 0804 2F2E 0014 		move.l 20(%fp),-(%sp)
+ 921 0808 2F06      		move.l %d6,-(%sp)
+ 922 080a 4EB9 0000 		jbsr strcpy
+ 922      0000 
+ 923 0810 41F9 0000 		lea disp+8,%a0
+ 923      0000 
+ 924 0816 508F      		addq.l #8,%sp
+ 925               	.L219:
+ 926 0818 4218      		clr.b (%a0)+
+ 927 081a B1FC 0000 		cmp.l #disp+16,%a0
+ 927      0000 
+ 928 0820 66F6      		jbne .L219
+ 929 0822 6100 F7DC 		jbsr show
+ 930 0826 7001      		moveq #1,%d0
+ 931 0828 6000 054E 		jbra .L221
+ 932               	.L217:
+ 933 082c B0AE FFB6 		cmp.l -74(%fp),%d0
+ 934 0830 6706      		jbeq .L215
+ 935 0832 2D40 FFB6 		move.l %d0,-74(%fp)
+ 936 0836 6008      		jbra .L223
+ 937               	.L215:
+ 938 0838 B6FC 0000 		cmp.w #0,%a3
+ 939 083c 6700 00C6 		jbeq .L224
+ 940               	.L223:
+ 941 0840 B883      		cmp.l %d3,%d4
+ 942 0842 6E48      		jbgt .L225
+ 943 0844 45EE FFE1 		lea (-31,%fp),%a2
+ 944 0848 2F0A      		move.l %a2,-(%sp)
+ 945 084a 2003      		move.l %d3,%d0
+ 946 084c 9084      		sub.l %d4,%d0
+ 947 084e 2F00      		move.l %d0,-(%sp)
+ 948 0850 6100 FD10 		jbsr scan_files
+ 949 0854 2F0A      		move.l %a2,-(%sp)
+ 950 0856 4879 0000 		pea .LC3
+ 950      0000 
+ 951 085c 4EB9 0000 		jbsr cprintf
+ 951      0000 
+ 952 0862 2F0A      		move.l %a2,-(%sp)
+ 953 0864 45EE FFF7 		lea (-9,%fp),%a2
+ 954 0868 2F0A      		move.l %a2,-(%sp)
+ 955 086a 4EB9 0000 		jbsr strcpy
+ 955      0000 
+ 956 0870 4878 002E 		pea 46.w
+ 957 0874 2F0A      		move.l %a2,-(%sp)
+ 958 0876 4EB9 0000 		jbsr strchr
+ 958      0000 
+ 959 087c 2040      		move.l %d0,%a0
+ 960 087e 4FEF 0020 		lea (32,%sp),%sp
+ 961 0882 4A80      		tst.l %d0
+ 962 0884 6702      		jbeq .L227
+68K GAS  dsky.s 			page 20
+
+
+ 963 0886 4210      		clr.b (%a0)
+ 964               	.L227:
+ 965 0888 2F0A      		move.l %a2,-(%sp)
+ 966 088a 6072      		jbra .L345
+ 967               	.L225:
+ 968 088c 2043      		move.l %d3,%a0
+ 969 088e D1C3      		add.l %d3,%a0
+ 970 0890 D1C8      		add.l %a0,%a0
+ 971 0892 3236 88D0 		move.w -48(%fp,%a0.l),%d1
+ 972 0896 3001      		move.w %d1,%d0
+ 973 0898 4840      		swap %d0
+ 974 089a 3036 88D2 		mov.w -46(%fp,%a0.l),%d0
+ 975 089e 4A80      		tst.l %d0
+ 976 08a0 663A      		jbne .L229
+ 977 08a2 223C 0000 		move.l #.LC4,%d1
+ 977      0000 
+ 978 08a8 2047      		move.l %d7,%a0
+ 979 08aa 4A90      		tst.l (%a0)
+ 980 08ac 674E      		jbeq .L233
+ 981 08ae 4879 0000 		pea .LC5
+ 981      0000 
+ 982 08b4 45EE FFF7 		lea (-9,%fp),%a2
+ 983 08b8 2F0A      		move.l %a2,-(%sp)
+ 984 08ba 4EB9 0000 		jbsr strcpy
+ 984      0000 
+ 985 08c0 4878 0003 		pea 3.w
+ 986 08c4 2F2E FFB6 		move.l -74(%fp),-(%sp)
+ 987 08c8 486E FFFC 		pea -4(%fp)
+ 988 08cc 6100 F9A4 		jbsr put_num
+ 989 08d0 2F0A      		move.l %a2,-(%sp)
+ 990 08d2 6100 F8FE 		jbsr dsky_text
+ 991 08d6 4FEF 0018 		lea (24,%sp),%sp
+ 992 08da 6028      		jbra .L224
+ 993               	.L229:
+ 994 08dc 223C 0000 		move.l #.LC6,%d1
+ 994      0000 
+ 995 08e2 7401      		moveq #1,%d2
+ 996 08e4 B480      		cmp.l %d0,%d2
+ 997 08e6 6714      		jbeq .L233
+ 998 08e8 223C 0000 		move.l #.LC7,%d1
+ 998      0000 
+ 999 08ee 143C 0002 		move.b #2,%d2
+ 1000 08f2 B480      		cmp.l %d0,%d2
+ 1001 08f4 6706      		jbeq .L233
+ 1002 08f6 223C 0000 		move.l #.LC8,%d1
+ 1002      0000 
+ 1003               	.L233:
+ 1004 08fc 2F01      		move.l %d1,-(%sp)
+ 1005               	.L345:
+ 1006 08fe 6100 F8D2 		jbsr dsky_text
+ 1007 0902 588F      		addq.l #4,%sp
+ 1008               	.L224:
+ 1009 0904 6100 F8A4 		jbsr getkey
+ 1010 0908 2440      		move.l %d0,%a2
+ 1011 090a 4A80      		tst.l %d0
+ 1012 090c 6D00 FEC6 		jblt .L212
+ 1013 0910 6100 F7CE 		jbsr beep
+68K GAS  dsky.s 			page 21
+
+
+ 1014 0914 2047      		move.l %d7,%a0
+ 1015 0916 4A90      		tst.l (%a0)
+ 1016 0918 6710      		jbeq .L239
+ 1017 091a 4290      		clr.l (%a0)
+ 1018 091c 4879 0000 		pea .LC9
+ 1018      0000 
+ 1019 0922 4EB9 0000 		jbsr cprintf
+ 1019      0000 
+ 1020 0928 588F      		addq.l #4,%sp
+ 1021               	.L239:
+ 1022 092a 7010      		moveq #16,%d0
+ 1023 092c B08A      		cmp.l %a2,%d0
+ 1024 092e 6610      		jbne .L241
+ 1025 0930 2F05      		move.l %d5,-(%sp)
+ 1026 0932 2043      		move.l %d3,%a0
+ 1027 0934 4868 0001 		pea 1(%a0)
+ 1028 0938 4EB9 0000 		jbsr __modsi3
+ 1028      0000 
+ 1029 093e 6014      		jbra .L343
+ 1030               	.L241:
+ 1031 0940 7011      		moveq #17,%d0
+ 1032 0942 B08A      		cmp.l %a2,%d0
+ 1033 0944 661A      		jbne .L243
+ 1034 0946 2F05      		move.l %d5,-(%sp)
+ 1035 0948 2043      		move.l %d3,%a0
+ 1036 094a 4870 58FF 		pea -1(%a0,%d5.l)
+ 1037 094e 4EB9 0000 		jbsr __modsi3
+ 1037      0000 
+ 1038               	.L343:
+ 1039 0954 508F      		addq.l #8,%sp
+ 1040 0956 2600      		move.l %d0,%d3
+ 1041               	.L344:
+ 1042 0958 367C 0001 		move.w #1,%a3
+ 1043 095c 6000 FE78 		jbra .L351
+ 1044               	.L243:
+ 1045 0960 7017      		moveq #23,%d0
+ 1046 0962 B08A      		cmp.l %a2,%d0
+ 1047 0964 6700 03F0 		jbeq .L213
+ 1048 0968 41EA FFED 		lea (-19,%a2),%a0
+ 1049 096c 7201      		moveq #1,%d1
+ 1050 096e B288      		cmp.l %a0,%d1
+ 1051 0970 65E6      		jbcs .L344
+ 1052 0972 203C 0000 		move.l #.LC10,%d0
+ 1052      0000 
+ 1053 0978 7414      		moveq #20,%d2
+ 1054 097a B48A      		cmp.l %a2,%d2
+ 1055 097c 6706      		jbeq .L250
+ 1056 097e 203C 0000 		move.l #.LC0,%d0
+ 1056      0000 
+ 1057               	.L250:
+ 1058 0984 2F00      		move.l %d0,-(%sp)
+ 1059 0986 2F06      		move.l %d6,-(%sp)
+ 1060 0988 4EB9 0000 		jbsr strcpy
+ 1060      0000 
+ 1061 098e 508F      		addq.l #8,%sp
+ 1062 0990 B883      		cmp.l %d3,%d4
+ 1063 0992 6F00 FD86 		jble .L319
+68K GAS  dsky.s 			page 22
+
+
+ 1064 0996 2043      		move.l %d3,%a0
+ 1065 0998 D1C3      		add.l %d3,%a0
+ 1066 099a D1C8      		add.l %a0,%a0
+ 1067 099c 3236 88D0 		move.w -48(%fp,%a0.l),%d1
+ 1068 09a0 3001      		move.w %d1,%d0
+ 1069 09a2 4840      		swap %d0
+ 1070 09a4 3036 88D2 		mov.w -46(%fp,%a0.l),%d0
+ 1071 09a8 4A80      		tst.l %d0
+ 1072 09aa 6700 FD8E 		jbeq .L320
+ 1073 09ae 7401      		moveq #1,%d2
+ 1074 09b0 B480      		cmp.l %d0,%d2
+ 1075 09b2 6700 FD8C 		jbeq .L321
+ 1076 09b6 7202      		moveq #2,%d1
+ 1077 09b8 B280      		cmp.l %d0,%d1
+ 1078 09ba 6600 039A 		jbne .L213
+ 1079 09be 4878 0012 		pea 18.w
+ 1080 09c2 4879 0000 		pea nvram
+ 1080      0000 
+ 1081 09c8 486E FFBE 		pea -66(%fp)
+ 1082 09cc 4EB9 0000 		jbsr memcpy
+ 1082      0000 
+ 1083 09d2 4879 0000 		pea .LC12
+ 1083      0000 
+ 1084 09d8 4EB9 0000 		jbsr cprintf
+ 1084      0000 
+ 1085 09de 41F9 0000 		lea disp+8,%a0
+ 1085      0000 
+ 1086 09e4 4FEF 0010 		lea (16,%sp),%sp
+ 1087               	.L259:
+ 1088 09e8 4218      		clr.b (%a0)+
+ 1089 09ea B1FC 0000 		cmp.l #disp+16,%a0
+ 1089      0000 
+ 1090 09f0 66F6      		jbne .L259
+ 1091 09f2 4878 0001 		pea 1.w
+ 1092 09f6 4878 0018 		pea 24.w
+ 1093 09fa 45FA F6AA 		lea led,%a2
+ 1094 09fe 4E92      		jbsr (%a2)
+ 1095 0a00 4878 0001 		pea 1.w
+ 1096 0a04 4878 001A 		pea 26.w
+ 1097 0a08 4E92      		jbsr (%a2)
+ 1098 0a0a 4878 0001 		pea 1.w
+ 1099 0a0e 4878 001C 		pea 28.w
+ 1100 0a12 4E92      		jbsr (%a2)
+ 1101 0a14 4878 0001 		pea 1.w
+ 1102 0a18 4878 0009 		pea 9.w
+ 1103 0a1c 4E92      		jbsr (%a2)
+ 1104 0a1e 4FEF 001C 		lea (28,%sp),%sp
+ 1105 0a22 2EBC 0000 		move.l #1,(%sp)
+ 1105      0001 
+ 1106 0a28 4878 001D 		pea 29.w
+ 1107 0a2c 4E92      		jbsr (%a2)
+ 1108 0a2e 9BCD      		sub.l %a5,%a5
+ 1109 0a30 7401      		moveq #1,%d2
+ 1110 0a32 2D42 FFBA 		move.l %d2,-70(%fp)
+ 1111 0a36 508F      		addq.l #8,%sp
+ 1112               	.L352:
+ 1113 0a38 4879 0000 		pea .LC13
+68K GAS  dsky.s 			page 23
+
+
+ 1113      0000 
+ 1114 0a3e 45EE FFEE 		lea (-18,%fp),%a2
+ 1115 0a42 2F0A      		move.l %a2,-(%sp)
+ 1116 0a44 4EB9 0000 		jbsr strcpy
+ 1116      0000 
+ 1117 0a4a 508F      		addq.l #8,%sp
+ 1118 0a4c 7001      		moveq #1,%d0
+ 1119 0a4e B08D      		cmp.l %a5,%d0
+ 1120 0a50 6748      		jbeq .L264
+ 1121 0a52 7202      		moveq #2,%d1
+ 1122 0a54 B28D      		cmp.l %a5,%d1
+ 1123 0a56 675E      		jbeq .L265
+ 1124 0a58 BAFC 0000 		cmp.w #0,%a5
+ 1125 0a5c 6600 009A 		jbne .L262
+ 1126 0a60 34BC 4175 		move.w #16757,(%a2)
+ 1127 0a64 3D7C 746F 		move.w #29807,-16(%fp)
+ 1127      FFF0 
+ 1128 0a6a 1039 0000 		move.b nvram+17,%d0
+ 1128      0000 
+ 1129 0a70 41EE FFF3 		lea (-13,%fp),%a0
+ 1130 0a74 6710      		jbeq .L266
+ 1131 0a76 4878 0003 		pea 3.w
+ 1132 0a7a 0280 0000 		and.l #255,%d0
+ 1132      00FF 
+ 1133 0a80 2F00      		move.l %d0,-(%sp)
+ 1134 0a82 2F08      		move.l %a0,-(%sp)
+ 1135 0a84 606A      		jbra .L346
+ 1136               	.L266:
+ 1137 0a86 4878 0003 		pea 3.w
+ 1138 0a8a 4879 0000 		pea .LC14
+ 1138      0000 
+ 1139 0a90 2F08      		move.l %a0,-(%sp)
+ 1140 0a92 4EB9 0000 		jbsr memcpy
+ 1140      0000 
+ 1141 0a98 605A      		jbra .L347
+ 1142               	.L264:
+ 1143 0a9a 34BC 626F 		move.w #25199,(%a2)
+ 1144 0a9e 3D7C 6F74 		move.w #28532,-16(%fp)
+ 1144      FFF0 
+ 1145 0aa4 1039 0000 		move.b nvram+3,%d0
+ 1145      0000 
+ 1146 0aaa E800      		asr.b #4,%d0
+ 1147 0aac 0600 0041 		add.b #65,%d0
+ 1148 0ab0 1D40 FFF5 		move.b %d0,-11(%fp)
+ 1149 0ab4 6042      		jbra .L262
+ 1150               	.L265:
+ 1151 0ab6 7200      		moveq #0,%d1
+ 1152 0ab8 1239 0000 		move.b nvram,%d1
+ 1152      0000 
+ 1153 0abe 7000      		moveq #0,%d0
+ 1154 0ac0 1039 0000 		move.b nvram+1,%d0
+ 1154      0000 
+ 1155 0ac6 E188      		lsl.l #8,%d0
+ 1156 0ac8 D280      		add.l %d0,%d1
+ 1157 0aca 6604      		jbne .L268
+ 1158 0acc 7000      		moveq #0,%d0
+ 1159 0ace 6010      		jbra .L270
+68K GAS  dsky.s 			page 24
+
+
+ 1160               	.L268:
+ 1161 0ad0 2F01      		move.l %d1,-(%sp)
+ 1162 0ad2 2F3C 0001 		move.l #115200,-(%sp)
+ 1162      C200 
+ 1163 0ad8 4EB9 0000 		jbsr __divsi3
+ 1163      0000 
+ 1164 0ade 508F      		addq.l #8,%sp
+ 1165               	.L270:
+ 1166 0ae0 1D7C 0062 		move.b #98,-18(%fp)
+ 1166      FFEE 
+ 1167 0ae6 4878 0006 		pea 6.w
+ 1168 0aea 2F00      		move.l %d0,-(%sp)
+ 1169 0aec 486E FFF0 		pea -16(%fp)
+ 1170               	.L346:
+ 1171 0af0 6100 F780 		jbsr put_num
+ 1172               	.L347:
+ 1173 0af4 4FEF 000C 		lea (12,%sp),%sp
+ 1174               	.L262:
+ 1175 0af8 486E FFEE 		pea -18(%fp)
+ 1176 0afc 6100 F6D4 		jbsr dsky_text
+ 1177 0b00 588F      		addq.l #4,%sp
+ 1178               	.L271:
+ 1179 0b02 6100 F6A6 		jbsr getkey
+ 1180 0b06 2440      		move.l %d0,%a2
+ 1181 0b08 4A80      		tst.l %d0
+ 1182 0b0a 6DF6      		jblt .L271
+ 1183 0b0c 6100 F5D2 		jbsr beep
+ 1184 0b10 7416      		moveq #22,%d2
+ 1185 0b12 B48A      		cmp.l %a2,%d2
+ 1186 0b14 6710      		jbeq .L275
+ 1187 0b16 7017      		moveq #23,%d0
+ 1188 0b18 B08A      		cmp.l %a2,%d0
+ 1189 0b1a 676A      		jbeq .L276
+ 1190 0b1c 7213      		moveq #19,%d1
+ 1191 0b1e B28A      		cmp.l %a2,%d1
+ 1192 0b20 6600 009E 		jbne .L337
+ 1193 0b24 601C      		jbra .L274
+ 1194               	.L275:
+ 1195 0b26 4878 0003 		pea 3.w
+ 1196 0b2a 486D 0001 		pea 1(%a5)
+ 1197 0b2e 4EB9 0000 		jbsr __modsi3
+ 1197      0000 
+ 1198 0b34 508F      		addq.l #8,%sp
+ 1199 0b36 2A40      		move.l %d0,%a5
+ 1200 0b38 7401      		moveq #1,%d2
+ 1201 0b3a 2D42 FFBA 		move.l %d2,-70(%fp)
+ 1202 0b3e 6000 FEF8 		jbra .L352
+ 1203               	.L274:
+ 1204 0b42 4EB9 0000 		jbsr nvram_save
+ 1204      0000 
+ 1205 0b48 4879 0000 		pea .LC15
+ 1205      0000 
+ 1206 0b4e 45F9 0000 		lea cprintf,%a2
+ 1206      0000 
+ 1207 0b54 4E92      		jbsr (%a2)
+ 1208 0b56 588F      		addq.l #4,%sp
+ 1209 0b58 302E FFBE 		move.w -66(%fp),%d0
+68K GAS  dsky.s 			page 25
+
+
+ 1210 0b5c B079 0000 		cmp.w nvram.l,%d0
+ 1210      0000 
+ 1211 0b62 670A      		jbeq .L277
+ 1212 0b64 4879 0000 		pea .LC16
+ 1212      0000 
+ 1213 0b6a 4E92      		jbsr (%a2)
+ 1214 0b6c 588F      		addq.l #4,%sp
+ 1215               	.L277:
+ 1216 0b6e 4879 0000 		pea .LC17
+ 1216      0000 
+ 1217 0b74 6100 F65C 		jbsr dsky_text
+ 1218 0b78 4878 0013 		pea 19.w
+ 1219 0b7c 6100 F4A6 		jbsr wait_ticks
+ 1220 0b80 508F      		addq.l #8,%sp
+ 1221 0b82 6000 01A2 		jbra .L279
+ 1222               	.L276:
+ 1223 0b86 4878 0012 		pea 18.w
+ 1224 0b8a 486E FFBE 		pea -66(%fp)
+ 1225 0b8e 4879 0000 		pea nvram
+ 1225      0000 
+ 1226 0b94 4EB9 0000 		jbsr memcpy
+ 1226      0000 
+ 1227 0b9a 4879 0000 		pea .LC18
+ 1227      0000 
+ 1228 0ba0 4EB9 0000 		jbsr cprintf
+ 1228      0000 
+ 1229 0ba6 4879 0000 		pea .LC19
+ 1229      0000 
+ 1230 0bac 6100 F624 		jbsr dsky_text
+ 1231 0bb0 4878 0013 		pea 19.w
+ 1232 0bb4 6100 F46E 		jbsr wait_ticks
+ 1233 0bb8 4FEF 0018 		lea (24,%sp),%sp
+ 1234 0bbc 6000 0168 		jbra .L279
+ 1235               	.L337:
+ 1236 0bc0 7201      		moveq #1,%d1
+ 1237 0bc2 B28D      		cmp.l %a5,%d1
+ 1238 0bc4 6774      		jbeq .L281
+ 1239 0bc6 7402      		moveq #2,%d2
+ 1240 0bc8 B48D      		cmp.l %a5,%d2
+ 1241 0bca 6700 00B8 		jbeq .L282
+ 1242 0bce BAFC 0000 		cmp.w #0,%a5
+ 1243 0bd2 6600 FE64 		jbne .L352
+ 1244 0bd6 7200      		moveq #0,%d1
+ 1245 0bd8 1239 0000 		move.b nvram+17,%d1
+ 1245      0000 
+ 1246 0bde 7010      		moveq #16,%d0
+ 1247 0be0 B08A      		cmp.l %a2,%d0
+ 1248 0be2 6612      		jbne .L283
+ 1249 0be4 0C81 0000 		cmp.l #239,%d1
+ 1249      00EF 
+ 1250 0bea 6F06      		jble .L285
+ 1251 0bec 720F      		moveq #15,%d1
+ 1252 0bee 4601      		not.b %d1
+ 1253 0bf0 603E      		jbra .L287
+ 1254               	.L285:
+ 1255 0bf2 5281      		addq.l #1,%d1
+ 1256 0bf4 603A      		jbra .L287
+68K GAS  dsky.s 			page 26
+
+
+ 1257               	.L283:
+ 1258 0bf6 7411      		moveq #17,%d2
+ 1259 0bf8 B48A      		cmp.l %a2,%d2
+ 1260 0bfa 660C      		jbne .L288
+ 1261 0bfc 4A81      		tst.l %d1
+ 1262 0bfe 6E04      		jbgt .L290
+ 1263 0c00 7200      		moveq #0,%d1
+ 1264 0c02 602C      		jbra .L287
+ 1265               	.L290:
+ 1266 0c04 5381      		subq.l #1,%d1
+ 1267 0c06 6028      		jbra .L287
+ 1268               	.L288:
+ 1269 0c08 7009      		moveq #9,%d0
+ 1270 0c0a B08A      		cmp.l %a2,%d0
+ 1271 0c0c 6D22      		jblt .L287
+ 1272 0c0e 4AAE FFBA 		tst.l -70(%fp)
+ 1273 0c12 6616      		jbne .L293
+ 1274 0c14 2001      		move.l %d1,%d0
+ 1275 0c16 D081      		add.l %d1,%d0
+ 1276 0c18 D080      		add.l %d0,%d0
+ 1277 0c1a D081      		add.l %d1,%d0
+ 1278 0c1c D080      		add.l %d0,%d0
+ 1279 0c1e D08A      		add.l %a2,%d0
+ 1280 0c20 0C80 0000 		cmp.l #240,%d0
+ 1280      00F0 
+ 1281 0c26 6E02      		jbgt .L293
+ 1282 0c28 2440      		move.l %d0,%a2
+ 1283               	.L293:
+ 1284 0c2a 220A      		move.l %a2,%d1
+ 1285 0c2c 42AE FFBA 		clr.l -70(%fp)
+ 1286               	.L287:
+ 1287 0c30 13C1 0000 		move.b %d1,nvram+17
+ 1287      0000 
+ 1288 0c36 6000 FE00 		jbra .L352
+ 1289               	.L281:
+ 1290 0c3a 1039 0000 		move.b nvram+3,%d0
+ 1290      0000 
+ 1291 0c40 E800      		asr.b #4,%d0
+ 1292 0c42 4880      		ext.w %d0
+ 1293 0c44 48C0      		ext.l %d0
+ 1294 0c46 7210      		moveq #16,%d1
+ 1295 0c48 B28A      		cmp.l %a2,%d1
+ 1296 0c4a 6604      		jbne .L296
+ 1297 0c4c 5280      		addq.l #1,%d0
+ 1298 0c4e 6008      		jbra .L348
+ 1299               	.L296:
+ 1300 0c50 7211      		moveq #17,%d1
+ 1301 0c52 B28A      		cmp.l %a2,%d1
+ 1302 0c54 6608      		jbne .L299
+ 1303 0c56 5E80      		addq.l #7,%d0
+ 1304               	.L348:
+ 1305 0c58 7407      		moveq #7,%d2
+ 1306 0c5a C082      		and.l %d2,%d0
+ 1307 0c5c 600C      		jbra .L298
+ 1308               	.L299:
+ 1309 0c5e 41EA FFF6 		lea (-10,%a2),%a0
+ 1310 0c62 7205      		moveq #5,%d1
+68K GAS  dsky.s 			page 27
+
+
+ 1311 0c64 B288      		cmp.l %a0,%d1
+ 1312 0c66 6502      		jbcs .L298
+ 1313 0c68 2008      		move.l %a0,%d0
+ 1314               	.L298:
+ 1315 0c6a 1200      		move.b %d0,%d1
+ 1316 0c6c E909      		lsl.b #4,%d1
+ 1317 0c6e 1039 0000 		move.b nvram+3,%d0
+ 1317      0000 
+ 1318 0c74 0200 000F 		and.b #15,%d0
+ 1319 0c78 8001      		or.b %d1,%d0
+ 1320 0c7a 13C0 0000 		move.b %d0,nvram+3
+ 1320      0000 
+ 1321 0c80 6000 FDB6 		jbra .L352
+ 1322               	.L282:
+ 1323 0c84 7200      		moveq #0,%d1
+ 1324 0c86 1239 0000 		move.b nvram,%d1
+ 1324      0000 
+ 1325 0c8c 7000      		moveq #0,%d0
+ 1326 0c8e 1039 0000 		move.b nvram+1,%d0
+ 1326      0000 
+ 1327 0c94 E188      		lsl.l #8,%d0
+ 1328 0c96 2401      		move.l %d1,%d2
+ 1329 0c98 D480      		add.l %d0,%d2
+ 1330 0c9a 97CB      		sub.l %a3,%a3
+ 1331 0c9c 49F9 0000 		lea rates,%a4
+ 1331      0000 
+ 1332               	.L302:
+ 1333 0ca2 4A82      		tst.l %d2
+ 1334 0ca4 6714      		jbeq .L303
+ 1335 0ca6 2F02      		move.l %d2,-(%sp)
+ 1336 0ca8 2F3C 0001 		move.l #115200,-(%sp)
+ 1336      C200 
+ 1337 0cae 4EB9 0000 		jbsr __divsi3
+ 1337      0000 
+ 1338 0cb4 508F      		addq.l #8,%sp
+ 1339 0cb6 B094      		cmp.l (%a4),%d0
+ 1340 0cb8 670E      		jbeq .L305
+ 1341               	.L303:
+ 1342 0cba 528B      		addq.l #1,%a3
+ 1343 0cbc 588C      		addq.l #4,%a4
+ 1344 0cbe 700F      		moveq #15,%d0
+ 1345 0cc0 B08B      		cmp.l %a3,%d0
+ 1346 0cc2 66DE      		jbne .L302
+ 1347 0cc4 367C 0008 		move.w #8,%a3
+ 1348               	.L305:
+ 1349 0cc8 7210      		moveq #16,%d1
+ 1350 0cca B28A      		cmp.l %a2,%d1
+ 1351 0ccc 6610      		jbne .L308
+ 1352 0cce 4878 000F 		pea 15.w
+ 1353 0cd2 486B 0001 		pea 1(%a3)
+ 1354 0cd6 4EB9 0000 		jbsr __modsi3
+ 1354      0000 
+ 1355 0cdc 6014      		jbra .L349
+ 1356               	.L308:
+ 1357 0cde 7411      		moveq #17,%d2
+ 1358 0ce0 B48A      		cmp.l %a2,%d2
+ 1359 0ce2 6612      		jbne .L310
+68K GAS  dsky.s 			page 28
+
+
+ 1360 0ce4 4878 000F 		pea 15.w
+ 1361 0ce8 486B 000E 		pea 14(%a3)
+ 1362 0cec 4EB9 0000 		jbsr __modsi3
+ 1362      0000 
+ 1363               	.L349:
+ 1364 0cf2 508F      		addq.l #8,%sp
+ 1365 0cf4 2640      		move.l %d0,%a3
+ 1366               	.L310:
+ 1367 0cf6 41F3 B800 		lea (%a3,%a3.l),%a0
+ 1368 0cfa D1C8      		add.l %a0,%a0
+ 1369 0cfc 43F9 0000 		lea rates,%a1
+ 1369      0000 
+ 1370 0d02 2F31 8800 		move.l (%a1,%a0.l),-(%sp)
+ 1371 0d06 2F3C 0001 		move.l #115200,-(%sp)
+ 1371      C200 
+ 1372 0d0c 4EB9 0000 		jbsr __divsi3
+ 1372      0000 
+ 1373 0d12 508F      		addq.l #8,%sp
+ 1374 0d14 13C0 0000 		move.b %d0,nvram
+ 1374      0000 
+ 1375 0d1a E080      		asr.l #8,%d0
+ 1376 0d1c 13C0 0000 		move.b %d0,nvram+1
+ 1376      0000 
+ 1377 0d22 6000 FD14 		jbra .L352
+ 1378               	.L279:
+ 1379 0d26 6100 F5AE 		jbsr menu_leds
+ 1380 0d2a 6000 FC2C 		jbra .L344
+ 1381               	.L253:
+ 1382 0d2e 41F9 0000 		lea disp+8,%a0
+ 1382      0000 
+ 1383               	.L312:
+ 1384 0d34 4218      		clr.b (%a0)+
+ 1385 0d36 B1FC 0000 		cmp.l #disp+16,%a0
+ 1385      0000 
+ 1386 0d3c 66F6      		jbne .L312
+ 1387 0d3e 6100 F2C0 		jbsr show
+ 1388 0d42 2F06      		move.l %d6,-(%sp)
+ 1389 0d44 4879 0000 		pea .LC20
+ 1389      0000 
+ 1390 0d4a 4EB9 0000 		jbsr cprintf
+ 1390      0000 
+ 1391 0d50 7001      		moveq #1,%d0
+ 1392 0d52 508F      		addq.l #8,%sp
+ 1393 0d54 6022      		jbra .L221
+ 1394               	.L213:
+ 1395 0d56 41F9 0000 		lea disp+8,%a0
+ 1395      0000 
+ 1396               	.L314:
+ 1397 0d5c 4218      		clr.b (%a0)+
+ 1398 0d5e B1FC 0000 		cmp.l #disp+16,%a0
+ 1398      0000 
+ 1399 0d64 66F6      		jbne .L314
+ 1400 0d66 4879 0000 		pea .LC8
+ 1400      0000 
+ 1401 0d6c 6100 F464 		jbsr dsky_text
+ 1402 0d70 7000      		moveq #0,%d0
+ 1403 0d72 588F      		addq.l #4,%sp
+68K GAS  dsky.s 			page 29
+
+
+ 1404 0d74 6002      		jbra .L221
+ 1405               	.L205:
+ 1406 0d76 7000      		moveq #0,%d0
+ 1407               	.L221:
+ 1408 0d78 4CEE 3CFC 		movm.l -116(%fp),#0x3cfc
+ 1408      FF8C 
+ 1409 0d7e 4E5E      		unlk %fp
+ 1410 0d80 4E75      		rts
+ 1411               		.size	dsky_menu, .-dsky_menu
+ 1412               		.globl	dsky_signature
+ 1413               		.section	.rodata
+ 1414               		.type	dsky_signature, @object
+ 1415               		.size	dsky_signature, 16
+ 1416               	dsky_signature:
+ 1417 0000 4453 4B59 		.string	"DSKY-BIOS-24-31"
+ 1417      2D42 494F 
+ 1417      532D 3234 
+ 1417      2D33 3100 
+ 1418               		.type	font, @object
+ 1419               		.size	font, 64
+ 1420               	font:
+ 1421 0010 00        		.byte	0
+ 1422 0011 00        		.byte	0
+ 1423 0012 22        		.byte	34
+ 1424 0013 00        		.byte	0
+ 1425 0014 00        		.byte	0
+ 1426 0015 00        		.byte	0
+ 1427 0016 00        		.byte	0
+ 1428 0017 20        		.byte	32
+ 1429 0018 39        		.byte	57
+ 1430 0019 0F        		.byte	15
+ 1431 001a 00        		.byte	0
+ 1432 001b 00        		.byte	0
+ 1433 001c 00        		.byte	0
+ 1434 001d 40        		.byte	64
+ 1435 001e 00        		.byte	0
+ 1436 001f 52        		.byte	82
+ 1437 0020 3F        		.byte	63
+ 1438 0021 06        		.byte	6
+ 1439 0022 5B        		.byte	91
+ 1440 0023 4F        		.byte	79
+ 1441 0024 66        		.byte	102
+ 1442 0025 6D        		.byte	109
+ 1443 0026 7D        		.byte	125
+ 1444 0027 07        		.byte	7
+ 1445 0028 7F        		.byte	127
+ 1446 0029 6F        		.byte	111
+ 1447 002a 00        		.byte	0
+ 1448 002b 00        		.byte	0
+ 1449 002c 00        		.byte	0
+ 1450 002d 48        		.byte	72
+ 1451 002e 00        		.byte	0
+ 1452 002f 53        		.byte	83
+ 1453 0030 00        		.byte	0
+ 1454 0031 77        		.byte	119
+ 1455 0032 7C        		.byte	124
+ 1456 0033 39        		.byte	57
+68K GAS  dsky.s 			page 30
+
+
+ 1457 0034 5E        		.byte	94
+ 1458 0035 79        		.byte	121
+ 1459 0036 71        		.byte	113
+ 1460 0037 3D        		.byte	61
+ 1461 0038 76        		.byte	118
+ 1462 0039 30        		.byte	48
+ 1463 003a 1E        		.byte	30
+ 1464 003b 75        		.byte	117
+ 1465 003c 38        		.byte	56
+ 1466 003d 37        		.byte	55
+ 1467 003e 54        		.byte	84
+ 1468 003f 3F        		.byte	63
+ 1469 0040 73        		.byte	115
+ 1470 0041 67        		.byte	103
+ 1471 0042 50        		.byte	80
+ 1472 0043 6D        		.byte	109
+ 1473 0044 78        		.byte	120
+ 1474 0045 3E        		.byte	62
+ 1475 0046 1C        		.byte	28
+ 1476 0047 2A        		.byte	42
+ 1477 0048 76        		.byte	118
+ 1478 0049 6E        		.byte	110
+ 1479 004a 5B        		.byte	91
+ 1480 004b 39        		.byte	57
+ 1481 004c 64        		.byte	100
+ 1482 004d 0F        		.byte	15
+ 1483 004e 23        		.byte	35
+ 1484 004f 08        		.byte	8
+ 1485               		.type	keymap, @object
+ 1486               		.size	keymap, 30
+ 1487               	keymap:
+ 1488 0050 0D        		.byte	13
+ 1489 0051 0A        		.byte	10
+ 1490 0052 07        		.byte	7
+ 1491 0053 04        		.byte	4
+ 1492 0054 01        		.byte	1
+ 1493 0055 10        		.byte	16
+ 1494 0056 0E        		.byte	14
+ 1495 0057 0B        		.byte	11
+ 1496 0058 08        		.byte	8
+ 1497 0059 05        		.byte	5
+ 1498 005a 02        		.byte	2
+ 1499 005b 00        		.byte	0
+ 1500 005c 0F        		.byte	15
+ 1501 005d 0C        		.byte	12
+ 1502 005e 09        		.byte	9
+ 1503 005f 06        		.byte	6
+ 1504 0060 03        		.byte	3
+ 1505 0061 11        		.byte	17
+ 1506 0062 12        		.byte	18
+ 1507 0063 13        		.byte	19
+ 1508 0064 14        		.byte	20
+ 1509 0065 15        		.byte	21
+ 1510 0066 16        		.byte	22
+ 1511 0067 17        		.byte	23
+ 1512 0068 18        		.byte	24
+ 1513 0069 19        		.byte	25
+68K GAS  dsky.s 			page 31
+
+
+ 1514 006a 1A        		.byte	26
+ 1515 006b 1B        		.byte	27
+ 1516 006c FF        		.byte	-1
+ 1517 006d FF        		.byte	-1
+ 1518               		.section	.rodata.str1.1
+ 1519               	.LC21:
+ 1520 017a 434D 4400 		.string	"CMD"
+ 1521               	.LC22:
+ 1522 017e 454C 4600 		.string	"ELF"
+ 1523               	.LC23:
+ 1524 0182 4F55 5400 		.string	"OUT"
+ 1525               	.LC24:
+ 1526 0186 3638 4B00 		.string	"68K"
+ 1527               	.LC25:
+ 1528 018a 5359 5300 		.string	"SYS"
+ 1529               		.section	.rodata
+ 1530 006e 0000      		.align	4
+ 1531               		.type	exts, @object
+ 1532               		.size	exts, 24
+ 1533               	exts:
+ 1534 0070 0000 0000 		.long	.LC21
+ 1535 0074 0000 0000 		.long	.LC22
+ 1536 0078 0000 0000 		.long	.LC23
+ 1537 007c 0000 0000 		.long	.LC24
+ 1538 0080 0000 0000 		.long	.LC25
+ 1539 0084 0000 0000 		.long	0
+ 1540               		.align	4
+ 1541               		.type	rates, @object
+ 1542               		.size	rates, 60
+ 1543               	rates:
+ 1544 0088 0000 012C 		.long	300
+ 1545 008c 0000 0258 		.long	600
+ 1546 0090 0000 04B0 		.long	1200
+ 1547 0094 0000 0708 		.long	1800
+ 1548 0098 0000 0960 		.long	2400
+ 1549 009c 0000 0E10 		.long	3600
+ 1550 00a0 0000 12C0 		.long	4800
+ 1551 00a4 0000 1C20 		.long	7200
+ 1552 00a8 0000 2580 		.long	9600
+ 1553 00ac 0000 3840 		.long	14400
+ 1554 00b0 0000 4B00 		.long	19200
+ 1555 00b4 0000 7080 		.long	28800
+ 1556 00b8 0000 9600 		.long	38400
+ 1557 00bc 0000 E100 		.long	57600
+ 1558 00c0 0001 C200 		.long	115200
+ 1559               		.local	present
+ 1560               		.comm	present,1,1
+ 1561               		.local	disp
+ 1562               		.comm	disp,16,1
+ 1563               		.ident	"GCC: (GNU) 4.1.1"
+68K GAS  dsky.s 			page 32
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 dsky.c
+                            *ABS*:000109a0 CPU
+                            *ABS*:00000001 RETAIL
+              dsky.s:6      .text:00000000 show
+              dsky.s:1560   .bss:00000001 disp
+              dsky.s:21     .text:00000024 wait_ticks
+              dsky.s:42     .text:0000004e led_where
+              dsky.s:79     .text:000000a6 led
+              dsky.s:102    .text:000000e0 beep
+              dsky.s:123    .text:00000118 keys_waiting
+              dsky.s:143    .text:0000013c getcode
+              dsky.s:160    .text:0000015e keynum
+              dsky.s:1487   .rodata:00000050 keymap
+              dsky.s:196    .text:000001aa getkey
+              dsky.s:214    .text:000001c2 dsky_present
+                             .bss:00000000 present
+              dsky.s:224    .text:000001d2 dsky_text
+              dsky.s:1420   .rodata:00000010 font
+              dsky.s:293    .text:00000272 put_num
+              dsky.s:336    .text:000002d6 menu_leds
+              dsky.s:369    .text:00000332 dsky_bios
+              dsky.s:622    .text:00000562 scan_files
+              dsky.s:1533   .rodata:00000070 exts
+              dsky.s:707    .text:00000626 dsky_start
+              dsky.s:820    .text:000006e0 dsky_menu
+              dsky.s:1543   .rodata:00000088 rates
+              dsky.s:1416   .rodata:00000000 dsky_signature
+
+UNDEFINED SYMBOLS
+timer_ticks
+__modsi3
+__divsi3
+f_opendir
+strchr
+my_strcasecmp
+strcpy
+f_readdir
+f_closedir
+f_stat
+strcat
+cprintf
+daytime_c
+nvram
+memcpy
+nvram_save

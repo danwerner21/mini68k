@@ -1,0 +1,1843 @@
+68K GAS  debug.s 			page 1
+
+
+   1               	#NO_APP
+   2               		.file	"debug.c"
+   3               		.text
+   4               		.align	2
+   5               		.globl	is_op
+   6               		.type	is_op, @function
+   7               	is_op:
+   8 0000 4E56 0000 		link.w %fp,#0
+   9 0004 102E 000B 		move.b 11(%fp),%d0
+  10 0008 0C00 0028 		cmp.b #40,%d0
+  11 000c 6D12      		jblt .L2
+  12 000e 0C00 002B 		cmp.b #43,%d0
+  13 0012 6F10      		jble .L3
+  14 0014 0C00 002D 		cmp.b #45,%d0
+  15 0018 670A      		jbeq .L3
+  16 001a 0C00 002F 		cmp.b #47,%d0
+  17 001e 6704      		jbeq .L3
+  18               	.L2:
+  19 0020 91C8      		sub.l %a0,%a0
+  20 0022 6004      		jbra .L4
+  21               	.L3:
+  22 0024 4880      		ext.w %d0
+  23 0026 3040      		move.w %d0,%a0
+  24               	.L4:
+  25 0028 2008      		move.l %a0,%d0
+  26 002a 4E5E      		unlk %fp
+  27 002c 4E75      		rts
+  28               		.size	is_op, .-is_op
+  29               		.align	2
+  30               		.type	size_imm, @function
+  31               	size_imm:
+  32 002e 4E56 0000 		link.w %fp,#0
+  33 0032 3239 0000 		move.w state+72,%d1
+  33      0000 
+  34 0038 3001      		move.w %d1,%d0
+  35 003a 4840      		swap %d0
+  36 003c 3039 0000 		mov.w state+74,%d0
+  36      0000 
+  37 0042 2040      		move.l %d0,%a0
+  38 0044 3228 0002 		move.w 2(%a0),%d1
+  39 0048 0801 0008 		btst #8,%d1
+  40 004c 6604      		jbne .L7
+  41 004e 7002      		moveq #2,%d0
+  42 0050 6034      		jbra .L9
+  43               	.L7:
+  44 0052 3001      		move.w %d1,%d0
+  45 0054 E848      		lsr.w #4,%d0
+  46 0056 0240 0003 		and.w #3,%d0
+  47 005a 0241 0003 		and.w #3,%d1
+  48 005e 0C40 0002 		cmp.w #2,%d0
+  49 0062 6604      		jbne .L10
+  50 0064 7004      		moveq #4,%d0
+  51 0066 600C      		jbra .L12
+  52               	.L10:
+  53 0068 0C40 0003 		cmp.w #3,%d0
+  54 006c 6604      		jbne .L13
+  55 006e 7006      		moveq #6,%d0
+68K GAS  debug.s 			page 2
+
+
+  56 0070 6002      		jbra .L12
+  57               	.L13:
+  58 0072 7002      		moveq #2,%d0
+  59               	.L12:
+  60 0074 0C41 0002 		cmp.w #2,%d1
+  61 0078 6604      		jbne .L15
+  62 007a 5480      		addq.l #2,%d0
+  63 007c 6008      		jbra .L9
+  64               	.L15:
+  65 007e 0C41 0003 		cmp.w #3,%d1
+  66 0082 6602      		jbne .L9
+  67 0084 5880      		addq.l #4,%d0
+  68               	.L9:
+  69 0086 4E5E      		unlk %fp
+  70 0088 4E75      		rts
+  71               		.size	size_imm, .-size_imm
+  72               		.align	2
+  73               		.globl	install_breaks
+  74               		.type	install_breaks, @function
+  75               	install_breaks:
+  76 008a 4E56 0000 		link.w %fp,#0
+  77 008e 41F9 0000 		lea breakpoint,%a0
+  77      0000 
+  78               	.L20:
+  79 0094 0828 0001 		btst #1,7(%a0)
+  79      0007 
+  80 009a 6710      		jbeq .L21
+  81 009c 3210      		move.w (%a0),%d1
+  82 009e 3001      		move.w %d1,%d0
+  83 00a0 4840      		swap %d0
+  84 00a2 3028 0002 		mov.w 2(%a0),%d0
+  85 00a6 2240      		move.l %d0,%a1
+  86 00a8 32BC 4AFC 		move.w #19196,(%a1)
+  87               	.L21:
+  88 00ac B1FC 0000 		cmp.l #breakpoint+128,%a0
+  88      0000 
+  89 00b2 6704      		jbeq .L25
+  90 00b4 5088      		addq.l #8,%a0
+  91 00b6 60DC      		jbra .L20
+  92               	.L25:
+  93 00b8 4E5E      		unlk %fp
+  94 00ba 4E75      		rts
+  95               		.size	install_breaks, .-install_breaks
+  96               		.align	2
+  97               		.globl	remove_breaks
+  98               		.type	remove_breaks, @function
+  99               	remove_breaks:
+ 100 00bc 4E56 0000 		link.w %fp,#0
+ 101 00c0 43F9 0000 		lea breakpoint+6,%a1
+ 101      0000 
+ 102               	.L27:
+ 103 00c6 41E9 FFFA 		lea (-6,%a1),%a0
+ 104 00ca 0829 0001 		btst #1,1(%a1)
+ 104      0001 
+ 105 00d0 6710      		jbeq .L28
+ 106 00d2 3210      		move.w (%a0),%d1
+ 107 00d4 3001      		move.w %d1,%d0
+68K GAS  debug.s 			page 3
+
+
+ 108 00d6 4840      		swap %d0
+ 109 00d8 3028 0002 		mov.w 2(%a0),%d0
+ 110 00dc 2040      		move.l %d0,%a0
+ 111 00de 30A9 FFFE 		move.w -2(%a1),(%a0)
+ 112               	.L28:
+ 113 00e2 5089      		addq.l #8,%a1
+ 114 00e4 B3FC 0000 		cmp.l #breakpoint+142,%a1
+ 114      0000 
+ 115 00ea 66DA      		jbne .L27
+ 116 00ec 4279 0000 		clr.w breakpoint+134
+ 116      0000 
+ 117 00f2 4279 0000 		clr.w breakpoint+128
+ 117      0000 
+ 118 00f8 4279 0000 		clr.w breakpoint+130
+ 118      0000 
+ 119 00fe 4E5E      		unlk %fp
+ 120 0100 4E75      		rts
+ 121               		.size	remove_breaks, .-remove_breaks
+ 122               		.align	2
+ 123               		.type	check_pc, @function
+ 124               	check_pc:
+ 125 0102 4E56 0000 		link.w %fp,#0
+ 126 0106 48E7 3020 		movm.l #0x3020,-(%sp)
+ 127 010a 3039 0000 		move.w state+72,%d0
+ 127      0000 
+ 128 0110 3400      		move.w %d0,%d2
+ 129 0112 4842      		swap %d2
+ 130 0114 3439 0000 		mov.w state+74,%d2
+ 130      0000 
+ 131 011a 93C9      		sub.l %a1,%a1
+ 132 011c 45F9 0000 		lea breakpoint+6,%a2
+ 132      0000 
+ 133 0122 7200      		moveq #0,%d1
+ 134               	.L35:
+ 135 0124 082A 0001 		btst #1,1(%a2)
+ 135      0001 
+ 136 012a 6716      		jbeq .L36
+ 137 012c 41F9 0000 		lea breakpoint,%a0
+ 137      0000 
+ 138 0132 3630 1800 		move.w (%a0,%d1.l),%d3
+ 139 0136 3003      		move.w %d3,%d0
+ 140 0138 4840      		swap %d0
+ 141 013a 3030 1802 		mov.w 2(%a0,%d1.l),%d0
+ 142 013e B480      		cmp.l %d0,%d2
+ 143 0140 6710      		jbeq .L38
+ 144               	.L36:
+ 145 0142 5289      		addq.l #1,%a1
+ 146 0144 5081      		addq.l #8,%d1
+ 147 0146 508A      		addq.l #8,%a2
+ 148 0148 7010      		moveq #16,%d0
+ 149 014a B089      		cmp.l %a1,%d0
+ 150 014c 66D6      		jbne .L35
+ 151 014e 327C FFFF 		move.w #-1,%a1
+ 152               	.L38:
+ 153 0152 2009      		move.l %a1,%d0
+ 154 0154 4CDF 040C 		movm.l (%sp)+,#0x40c
+ 155 0158 4E5E      		unlk %fp
+68K GAS  debug.s 			page 4
+
+
+ 156 015a 4E75      		rts
+ 157               		.size	check_pc, .-check_pc
+ 158               		.section	.rodata.str1.1,"aMS",@progbits,1
+ 159               	.LC0:
+ 160 0000 203F 0A00 		.string	" ?\n"
+ 161               		.text
+ 162               		.align	2
+ 163               		.type	cmd_error, @function
+ 164               	cmd_error:
+ 165 015c 4E56 0000 		link.w %fp,#0
+ 166 0160 4879 0000 		pea .LC0
+ 166      0000 
+ 167 0166 4EB9 0000 		jbsr cprintf
+ 167      0000 
+ 168 016c 588F      		addq.l #4,%sp
+ 169 016e 4E5E      		unlk %fp
+ 170 0170 4E75      		rts
+ 171               		.size	cmd_error, .-cmd_error
+ 172               		.align	2
+ 173               		.type	execute_trace, @function
+ 174               	execute_trace:
+ 175 0172 4E56 0000 		link.w %fp,#0
+ 176 0176 2F0A      		move.l %a2,-(%sp)
+ 177 0178 2F02      		move.l %d2,-(%sp)
+ 178 017a 242E 0008 		move.l 8(%fp),%d2
+ 179 017e 6182      		jbsr check_pc
+ 180 0180 4A80      		tst.l %d0
+ 181 0182 6D20      		jblt .L46
+ 182 0184 E788      		lsl.l #3,%d0
+ 183 0186 2440      		move.l %d0,%a2
+ 184 0188 D5FC 0000 		add.l #breakpoint+6,%a2
+ 184      0000 
+ 185 018e 0252 FFFD 		and.w #-3,(%a2)
+ 186 0192 4878 0001 		pea 1.w
+ 187 0196 4EB9 0000 		jbsr Trace
+ 187      0000 
+ 188 019c 0052 0002 		or.w #2,(%a2)
+ 189 01a0 5382      		subq.l #1,%d2
+ 190 01a2 588F      		addq.l #4,%sp
+ 191               	.L46:
+ 192 01a4 4A82      		tst.l %d2
+ 193 01a6 6F0A      		jble .L50
+ 194 01a8 2F02      		move.l %d2,-(%sp)
+ 195 01aa 4EB9 0000 		jbsr Trace
+ 195      0000 
+ 196 01b0 588F      		addq.l #4,%sp
+ 197               	.L50:
+ 198 01b2 242E FFF8 		move.l -8(%fp),%d2
+ 199 01b6 246E FFFC 		move.l -4(%fp),%a2
+ 200 01ba 4E5E      		unlk %fp
+ 201 01bc 4E75      		rts
+ 202               		.size	execute_trace, .-execute_trace
+ 203               		.align	2
+ 204               		.type	execute_go, @function
+ 205               	execute_go:
+ 206 01be 4E56 0000 		link.w %fp,#0
+ 207 01c2 2F0A      		move.l %a2,-(%sp)
+68K GAS  debug.s 			page 5
+
+
+ 208 01c4 6100 FF3C 		jbsr check_pc
+ 209 01c8 4A80      		tst.l %d0
+ 210 01ca 6D1E      		jblt .L52
+ 211 01cc E788      		lsl.l #3,%d0
+ 212 01ce 2440      		move.l %d0,%a2
+ 213 01d0 D5FC 0000 		add.l #breakpoint+6,%a2
+ 213      0000 
+ 214 01d6 0252 FFFD 		and.w #-3,(%a2)
+ 215 01da 4878 0001 		pea 1.w
+ 216 01de 4EB9 0000 		jbsr Trace
+ 216      0000 
+ 217 01e4 0052 0002 		or.w #2,(%a2)
+ 218 01e8 588F      		addq.l #4,%sp
+ 219               	.L52:
+ 220 01ea 4878 0001 		pea 1.w
+ 221 01ee 4EB9 0000 		jbsr Go
+ 221      0000 
+ 222 01f4 588F      		addq.l #4,%sp
+ 223 01f6 246E FFFC 		move.l -4(%fp),%a2
+ 224 01fa 4E5E      		unlk %fp
+ 225 01fc 4E75      		rts
+ 226               		.size	execute_go, .-execute_go
+ 227               		.align	2
+ 228               		.type	lookup, @function
+ 229               	lookup:
+ 230 01fe 4E56 0000 		link.w %fp,#0
+ 231 0202 48E7 3C30 		movm.l #0x3c30,-(%sp)
+ 232 0206 242E 000C 		move.l 12(%fp),%d2
+ 233 020a 246E 0010 		move.l 16(%fp),%a2
+ 234 020e 1A2E 0017 		move.b 23(%fp),%d5
+ 235 0212 4279 0000 		clr.w my_errno
+ 235      0000 
+ 236 0218 2642      		move.l %d2,%a3
+ 237 021a 6002      		jbra .L56
+ 238               	.L57:
+ 239 021c 528B      		addq.l #1,%a3
+ 240               	.L56:
+ 241 021e 1613      		move.b (%a3),%d3
+ 242 0220 1003      		move.b %d3,%d0
+ 243 0222 4880      		ext.w %d0
+ 244 0224 3240      		move.w %d0,%a1
+ 245 0226 41E9 FF9F 		lea (-97,%a1),%a0
+ 246 022a 7019      		moveq #25,%d0
+ 247 022c B088      		cmp.l %a0,%d0
+ 248 022e 64EC      		jbcc .L57
+ 249 0230 41E9 FFBF 		lea (-65,%a1),%a0
+ 250 0234 B088      		cmp.l %a0,%d0
+ 251 0236 64E4      		jbcc .L57
+ 252 0238 41E9 FFD0 		lea (-48,%a1),%a0
+ 253 023c 7809      		moveq #9,%d4
+ 254 023e B888      		cmp.l %a0,%d4
+ 255 0240 64DA      		jbcc .L57
+ 256 0242 4213      		clr.b (%a3)
+ 257 0244 B4FC 0000 		cmp.w #0,%a2
+ 258 0248 6702      		jbeq .L61
+ 259 024a 248B      		move.l %a3,(%a2)
+ 260               	.L61:
+68K GAS  debug.s 			page 6
+
+
+ 261 024c 2F02      		move.l %d2,-(%sp)
+ 262 024e 4EB9 0000 		jbsr strlen
+ 262      0000 
+ 263 0254 588F      		addq.l #4,%sp
+ 264 0256 3800      		move.w %d0,%d4
+ 265 0258 246E 0008 		move.l 8(%fp),%a2
+ 266 025c 6000 009A 		jbra .L63
+ 267               	.L64:
+ 268 0260 B840      		cmp.w %d0,%d4
+ 269 0262 6600 0090 		jbne .L65
+ 270 0266 7000      		moveq #0,%d0
+ 271 0268 302A 0004 		move.w 4(%a2),%d0
+ 272 026c 7200      		moveq #0,%d1
+ 273 026e 322A 0006 		move.w 6(%a2),%d1
+ 274 0272 4A05      		tst.b %d5
+ 275 0274 6712      		jbeq .L67
+ 276 0276 2F02      		move.l %d2,-(%sp)
+ 277 0278 4840      		swap %d0
+ 278 027a 4240      		clr.w %d0
+ 279 027c 8280      		or.l %d0,%d1
+ 280 027e 2F01      		move.l %d1,-(%sp)
+ 281 0280 4EB9 0000 		jbsr my_strcasecmp
+ 281      0000 
+ 282 0286 6010      		jbra .L81
+ 283               	.L67:
+ 284 0288 2F02      		move.l %d2,-(%sp)
+ 285 028a 4840      		swap %d0
+ 286 028c 4240      		clr.w %d0
+ 287 028e 8280      		or.l %d0,%d1
+ 288 0290 2F01      		move.l %d1,-(%sp)
+ 289 0292 4EB9 0000 		jbsr strcmp
+ 289      0000 
+ 290               	.L81:
+ 291 0298 508F      		addq.l #8,%sp
+ 292 029a 4A80      		tst.l %d0
+ 293 029c 57C0      		seq %d0
+ 294 029e 4400      		neg.b %d0
+ 295 02a0 6752      		jbeq .L65
+ 296 02a2 342A 0002 		move.w 2(%a2),%d2
+ 297 02a6 0C42 00FF 		cmp.w #255,%d2
+ 298 02aa 660E      		jbne .L71
+ 299 02ac 0839 0005 		btst #5,state+78
+ 299      0000 0000 
+ 300 02b4 6658      		jbne .L73
+ 301 02b6 7011      		moveq #17,%d0
+ 302 02b8 6056      		jbra .L75
+ 303               	.L71:
+ 304 02ba 7200      		moveq #0,%d1
+ 305 02bc 3202      		move.w %d2,%d1
+ 306 02be 41F9 0000 		lea state,%a0
+ 306      0000 
+ 307 02c4 2001      		move.l %d1,%d0
+ 308 02c6 D081      		add.l %d1,%d0
+ 309 02c8 D080      		add.l %d0,%d0
+ 310 02ca 3270 0800 		move.w (%a0,%d0.l),%a1
+ 311 02ce 3809      		move.w %a1,%d4
+ 312 02d0 4844      		swap %d4
+68K GAS  debug.s 			page 7
+
+
+ 313 02d2 3830 0802 		mov.w 2(%a0,%d0.l),%d4
+ 314 02d6 2004      		move.l %d4,%d0
+ 315 02d8 23C4 0000 		move.l %d4,lookup_value
+ 315      0000 
+ 316 02de 0C42 0013 		cmp.w #19,%d2
+ 317 02e2 660C      		jbne .L76
+ 318 02e4 0280 0000 		and.l #65535,%d0
+ 318      FFFF 
+ 319 02ea 23C0 0000 		move.l %d0,lookup_value
+ 319      0000 
+ 320               	.L76:
+ 321 02f0 1683      		move.b %d3,(%a3)
+ 322 02f2 6040      		jbra .L78
+ 323               	.L65:
+ 324 02f4 45EA 000A 		lea (10,%a2),%a2
+ 325               	.L63:
+ 326 02f8 302A 0008 		move.w 8(%a2),%d0
+ 327 02fc 6600 FF62 		jbne .L64
+ 328 0300 33FC 0001 		move.w #1,my_errno
+ 328      0000 0000 
+ 329 0308 1683      		move.b %d3,(%a3)
+ 330 030a 7200      		moveq #0,%d1
+ 331 030c 6026      		jbra .L78
+ 332               	.L73:
+ 333 030e 7010      		moveq #16,%d0
+ 334               	.L75:
+ 335 0310 7200      		moveq #0,%d1
+ 336 0312 3200      		move.w %d0,%d1
+ 337 0314 41F9 0000 		lea state,%a0
+ 337      0000 
+ 338 031a 2001      		move.l %d1,%d0
+ 339 031c D081      		add.l %d1,%d0
+ 340 031e D080      		add.l %d0,%d0
+ 341 0320 3830 0800 		move.w (%a0,%d0.l),%d4
+ 342 0324 3404      		move.w %d4,%d2
+ 343 0326 4842      		swap %d2
+ 344 0328 3430 0802 		mov.w 2(%a0,%d0.l),%d2
+ 345 032c 23C2 0000 		move.l %d2,lookup_value
+ 345      0000 
+ 346 0332 60BC      		jbra .L76
+ 347               	.L78:
+ 348 0334 2001      		move.l %d1,%d0
+ 349 0336 4CEE 0C3C 		movm.l -24(%fp),#0xc3c
+ 349      FFE8 
+ 350 033c 4E5E      		unlk %fp
+ 351 033e 4E75      		rts
+ 352               		.size	lookup, .-lookup
+ 353               		.globl	__mulsi3
+ 354               		.globl	__divsi3
+ 355               		.align	2
+ 356               		.globl	eval
+ 357               		.type	eval, @function
+ 358               	eval:
+ 359 0340 4E56 FFF8 		link.w %fp,#-8
+ 360 0344 48E7 3020 		movm.l #0x3020,-(%sp)
+ 361 0348 206E 0008 		move.l 8(%fp),%a0
+ 362 034c 246E 000C 		move.l 12(%fp),%a2
+68K GAS  debug.s 			page 8
+
+
+ 363 0350 342E 0012 		move.w 18(%fp),%d2
+ 364 0354 6002      		jbra .L83
+ 365               	.L84:
+ 366 0356 5288      		addq.l #1,%a0
+ 367               	.L83:
+ 368 0358 1010      		move.b (%a0),%d0
+ 369 035a 0C00 0020 		cmp.b #32,%d0
+ 370 035e 67F6      		jbeq .L84
+ 371 0360 0C00 0009 		cmp.b #9,%d0
+ 372 0364 67F0      		jbeq .L84
+ 373 0366 2D48 FFFC 		move.l %a0,-4(%fp)
+ 374 036a 4A42      		tst.w %d2
+ 375 036c 6652      		jbne .L87
+ 376 036e 4239 0000 		clr.b eval_error
+ 376      0000 
+ 377 0374 6018      		jbra .L89
+ 378               	.L90:
+ 379 0376 0C00 0028 		cmp.b #40,%d0
+ 380 037a 6604      		jbne .L91
+ 381 037c 5242      		addq.w #1,%d2
+ 382 037e 6008      		jbra .L93
+ 383               	.L91:
+ 384 0380 0C00 0029 		cmp.b #41,%d0
+ 385 0384 6602      		jbne .L93
+ 386 0386 5342      		subq.w #1,%d2
+ 387               	.L93:
+ 388 0388 5281      		addq.l #1,%d1
+ 389 038a 2D41 FFFC 		move.l %d1,-4(%fp)
+ 390               	.L89:
+ 391 038e 222E FFFC 		move.l -4(%fp),%d1
+ 392 0392 2241      		move.l %d1,%a1
+ 393 0394 1011      		move.b (%a1),%d0
+ 394 0396 670C      		jbeq .L95
+ 395 0398 0C00 0020 		cmp.b #32,%d0
+ 396 039c 6706      		jbeq .L95
+ 397 039e 0C00 0009 		cmp.b #9,%d0
+ 398 03a2 66D2      		jbne .L90
+ 399               	.L95:
+ 400 03a4 4A42      		tst.w %d2
+ 401 03a6 6716      		jbeq .L98
+ 402 03a8 33FC 0001 		move.w #1,my_errno
+ 402      0000 0000 
+ 403 03b0 B4FC 0000 		cmp.w #0,%a2
+ 404 03b4 6702      		jbeq .L135
+ 405 03b6 2481      		move.l %d1,(%a2)
+ 406               	.L135:
+ 407 03b8 7600      		moveq #0,%d3
+ 408 03ba 6000 016C 		jbra .L102
+ 409               	.L98:
+ 410 03be 7401      		moveq #1,%d2
+ 411               	.L87:
+ 412 03c0 2D48 FFFC 		move.l %a0,-4(%fp)
+ 413 03c4 7600      		moveq #0,%d3
+ 414 03c6 6000 012C 		jbra .L140
+ 415               	.L104:
+ 416 03ca 0C00 0028 		cmp.b #40,%d0
+ 417 03ce 6D12      		jblt .L105
+68K GAS  debug.s 			page 9
+
+
+ 418 03d0 0C00 002B 		cmp.b #43,%d0
+ 419 03d4 6F10      		jble .L106
+ 420 03d6 0C00 002D 		cmp.b #45,%d0
+ 421 03da 670A      		jbeq .L106
+ 422 03dc 0C00 002F 		cmp.b #47,%d0
+ 423 03e0 6704      		jbeq .L106
+ 424               	.L105:
+ 425 03e2 7000      		moveq #0,%d0
+ 426 03e4 6004      		jbra .L107
+ 427               	.L106:
+ 428 03e6 4880      		ext.w %d0
+ 429 03e8 48C0      		ext.l %d0
+ 430               	.L107:
+ 431 03ea 4A00      		tst.b %d0
+ 432 03ec 6700 00AA 		jbeq .L108
+ 433 03f0 5288      		addq.l #1,%a0
+ 434 03f2 2D48 FFFC 		move.l %a0,-4(%fp)
+ 435 03f6 0600 FFD8 		add.b #-40,%d0
+ 436 03fa 0C00 0007 		cmp.b #7,%d0
+ 437 03fe 6200 00F4 		jbhi .L140
+ 438 0402 0280 0000 		and.l #255,%d0
+ 438      00FF 
+ 439 0408 D080      		add.l %d0,%d0
+ 440               		.set .LI116,.+2
+ 441 040a 303B 0806 		move.w .L116-.LI116.b(%pc,%d0.l),%d0
+ 442 040e 4EFB 0002 		jmp %pc@(2,%d0:w)
+ 443               		.align	2
+ 444               		.swbeg	&8
+ 445               	.L116:
+ 446 0412 0070      		.word .L110-.L116
+ 447 0414 010E      		.word .L137-.L116
+ 448 0416 003A      		.word .L112-.L116
+ 449 0418 0010      		.word .L113-.L116
+ 450 041a 00E2      		.word .L140-.L116
+ 451 041c 0022      		.word .L114-.L116
+ 452 041e 00E2      		.word .L140-.L116
+ 453 0420 0054      		.word .L115-.L116
+ 454               	.L113:
+ 455 0422 3F02      		move.w %d2,-(%sp)
+ 456 0424 4267      		clr.w -(%sp)
+ 457 0426 486E FFFC 		pea -4(%fp)
+ 458 042a 2F08      		move.l %a0,-(%sp)
+ 459 042c 6100 FF12 		jbsr eval
+ 460 0430 D680      		add.l %d0,%d3
+ 461 0432 6010      		jbra .L134
+ 462               	.L114:
+ 463 0434 3F02      		move.w %d2,-(%sp)
+ 464 0436 4267      		clr.w -(%sp)
+ 465 0438 486E FFFC 		pea -4(%fp)
+ 466 043c 2F08      		move.l %a0,-(%sp)
+ 467 043e 6100 FF00 		jbsr eval
+ 468 0442 9680      		sub.l %d0,%d3
+ 469               	.L134:
+ 470 0444 4FEF 000C 		lea (12,%sp),%sp
+ 471 0448 6000 00AA 		jbra .L140
+ 472               	.L112:
+ 473 044c 3F02      		move.w %d2,-(%sp)
+68K GAS  debug.s 			page 10
+
+
+ 474 044e 4267      		clr.w -(%sp)
+ 475 0450 486E FFFC 		pea -4(%fp)
+ 476 0454 2F08      		move.l %a0,-(%sp)
+ 477 0456 6100 FEE8 		jbsr eval
+ 478 045a 2F00      		move.l %d0,-(%sp)
+ 479 045c 2F03      		move.l %d3,-(%sp)
+ 480 045e 4EB9 0000 		jbsr __mulsi3
+ 480      0000 
+ 481 0464 6018      		jbra .L139
+ 482               	.L115:
+ 483 0466 3F02      		move.w %d2,-(%sp)
+ 484 0468 4267      		clr.w -(%sp)
+ 485 046a 486E FFFC 		pea -4(%fp)
+ 486 046e 2F08      		move.l %a0,-(%sp)
+ 487 0470 6100 FECE 		jbsr eval
+ 488 0474 2F00      		move.l %d0,-(%sp)
+ 489 0476 2F03      		move.l %d3,-(%sp)
+ 490 0478 4EB9 0000 		jbsr __divsi3
+ 490      0000 
+ 491               	.L139:
+ 492 047e 508F      		addq.l #8,%sp
+ 493 0480 6012      		jbra .L138
+ 494               	.L110:
+ 495 0482 5242      		addq.w #1,%d2
+ 496 0484 3F02      		move.w %d2,-(%sp)
+ 497 0486 4267      		clr.w -(%sp)
+ 498 0488 5342      		subq.w #1,%d2
+ 499 048a 486E FFFC 		pea -4(%fp)
+ 500 048e 2F08      		move.l %a0,-(%sp)
+ 501 0490 6100 FEAE 		jbsr eval
+ 502               	.L138:
+ 503 0494 2600      		move.l %d0,%d3
+ 504 0496 60AC      		jbra .L134
+ 505               	.L108:
+ 506 0498 4878 0001 		pea 1.w
+ 507 049c 260E      		move.l %fp,%d3
+ 508 049e 5183      		subq.l #8,%d3
+ 509 04a0 2F03      		move.l %d3,-(%sp)
+ 510 04a2 2F08      		move.l %a0,-(%sp)
+ 511 04a4 4879 0000 		pea builtin
+ 511      0000 
+ 512 04aa 6100 FD52 		jbsr lookup
+ 513 04ae 4FEF 0010 		lea (16,%sp),%sp
+ 514 04b2 4A79 0000 		tst.w my_errno
+ 514      0000 
+ 515 04b8 672E      		jbeq .L118
+ 516 04ba 2F39 0000 		move.l radix,-(%sp)
+ 516      0000 
+ 517 04c0 2F03      		move.l %d3,-(%sp)
+ 518 04c2 2F2E FFFC 		move.l -4(%fp),-(%sp)
+ 519 04c6 4EB9 0000 		jbsr strtoul
+ 519      0000 
+ 520 04cc 4FEF 000C 		lea (12,%sp),%sp
+ 521 04d0 4A79 0000 		tst.w my_errno
+ 521      0000 
+ 522 04d6 6604      		jbne .L120
+ 523 04d8 2600      		move.l %d0,%d3
+68K GAS  debug.s 			page 11
+
+
+ 524 04da 6012      		jbra .L122
+ 525               	.L120:
+ 526 04dc 0039 0001 		or.b #1,eval_error
+ 526      0000 0000 
+ 527 04e4 7600      		moveq #0,%d3
+ 528 04e6 6006      		jbra .L122
+ 529               	.L118:
+ 530 04e8 2639 0000 		move.l lookup_value,%d3
+ 530      0000 
+ 531               	.L122:
+ 532 04ee 2D6E FFF8 		move.l -8(%fp),-4(%fp)
+ 532      FFFC 
+ 533               	.L140:
+ 534 04f4 206E FFFC 		move.l -4(%fp),%a0
+ 535 04f8 1010      		move.b (%a0),%d0
+ 536 04fa 6716      		jbeq .L123
+ 537 04fc 0C00 0020 		cmp.b #32,%d0
+ 538 0500 6710      		jbeq .L123
+ 539 0502 0C00 0009 		cmp.b #9,%d0
+ 540 0506 670A      		jbeq .L123
+ 541 0508 4A39 0000 		tst.b eval_error
+ 541      0000 
+ 542 050e 6700 FEBA 		jbeq .L104
+ 543               	.L123:
+ 544 0512 4240      		clr.w %d0
+ 545 0514 1039 0000 		move.b eval_error,%d0
+ 545      0000 
+ 546 051a 33C0 0000 		move.w %d0,my_errno
+ 546      0000 
+ 547               	.L137:
+ 548 0520 B4FC 0000 		cmp.w #0,%a2
+ 549 0524 6702      		jbeq .L102
+ 550 0526 2488      		move.l %a0,(%a2)
+ 551               	.L102:
+ 552 0528 2003      		move.l %d3,%d0
+ 553 052a 4CEE 040C 		movm.l -20(%fp),#0x40c
+ 553      FFEC 
+ 554 0530 4E5E      		unlk %fp
+ 555 0532 4E75      		rts
+ 556               		.size	eval, .-eval
+ 557               		.section	.rodata.str1.1
+ 558               	.LC1:
+ 559 0004 2530 366C 		.string	"%06lx:  "
+ 559      783A 2020 
+ 559      00
+ 560               	.LC2:
+ 561 000d 0A00      		.string	"\n"
+ 562               	.LC3:
+ 563 000f 3E3E 00   		.string	">>"
+ 564               	.LC4:
+ 565 0012 2532 6864 		.string	"%2hd %c %06lx\n"
+ 565      2025 6320 
+ 565      2530 366C 
+ 565      780A 00
+ 566               	.LC5:
+ 567 0021 2530 326C 		.string	"%02lx\n"
+ 567      780A 00
+68K GAS  debug.s 			page 12
+
+
+ 568               	.LC6:
+ 569 0028 2025 640A 		.string	" %d\n"
+ 569      00
+ 570               	.LC7:
+ 571 002d 2530 346C 		.string	"%04lx : "
+ 571      7820 3A20 
+ 571      00
+ 572               	.LC8:
+ 573 0036 2530 386C 		.string	"%08lx : "
+ 573      7820 3A20 
+ 573      00
+ 574               	.LC9:
+ 575 003f 2530 366C 		.string	"%06lx : "
+ 575      7820 3A20 
+ 575      00
+ 576               	.LC10:
+ 577 0048 4220 3C61 		.ascii	"B <addr>  set break                    G  go from current PC"
+ 577      6464 723E 
+ 577      2020 7365 
+ 577      7420 6272 
+ 577      6561 6B20 
+ 578 0084 0A42 4320 		.ascii	"\nBC <n>  clear break                    N [<radix>]  set/as"
+ 578      3C6E 3E20 
+ 578      2063 6C65 
+ 578      6172 2062 
+ 578      7265 616B 
+ 579 00bf 6B20 7261 		.ascii	"k radix\nBD <n>  disable break                  Q  quit\nBE "
+ 579      6469 780A 
+ 579      4244 203C 
+ 579      6E3E 2020 
+ 579      6469 7361 
+ 580 00f9 3C6E 3E20 		.ascii	"<n>  enable break                   R [<reg>]  register(s) d"
+ 580      2065 6E61 
+ 580      626C 6520 
+ 580      6272 6561 
+ 580      6B20 2020 
+ 581 0135 6973 706C 		.ascii	"isplay\nBL   list breaks                       S  step over "
+ 581      6179 0A42 
+ 581      4C20 2020 
+ 581      6C69 7374 
+ 581      2062 7265 
+ 582 0170 6272 616E 		.ascii	"branch or call\nD [<addr> "
+ 582      6368 206F 
+ 582      7220 6361 
+ 582      6C6C 0A44 
+ 582      205B 3C61 
+ 583 0189 5B3C 6C74 		.string	"[<lth>]]  dump               T [<n>]  trace N instructions\n DB, DW, DL, DC  format      
+ 583      683E 5D5D 
+ 583      2020 6475 
+ 583      6D70 2020 
+ 583      2020 2020 
+ 584               		.text
+ 585               		.align	2
+ 586               		.globl	debug68
+ 587               		.type	debug68, @function
+ 588               	debug68:
+ 589 0534 4E56 FFF8 		link.w %fp,#-8
+68K GAS  debug.s 			page 13
+
+
+ 590 0538 48E7 3F3C 		movm.l #0x3f3c,-(%sp)
+ 591 053c 7010      		moveq #16,%d0
+ 592 053e 23C0 0000 		move.l %d0,radix
+ 592      0000 
+ 593 0544 2E3C 0000 		move.l #4096,%d7
+ 593      1000 
+ 594 054a 387C 0040 		move.w #64,%a4
+ 595 054e 3A7C 0002 		move.w #2,%a5
+ 596 0552 7C04      		moveq #4,%d6
+ 597               	.L352:
+ 598 0554 4879 0000 		pea state
+ 598      0000 
+ 599 055a 4EB9 0000 		jbsr print_state
+ 599      0000 
+ 600 0560 4878 0010 		pea 16.w
+ 601 0564 3439 0000 		move.w state+72,%d2
+ 601      0000 
+ 602 056a 3202      		move.w %d2,%d1
+ 603 056c 4841      		swap %d1
+ 604 056e 3239 0000 		mov.w state+74,%d1
+ 604      0000 
+ 605 0574 2F01      		move.l %d1,-(%sp)
+ 606 0576 4878 0002 		pea 2.w
+ 607 057a 4EB9 0000 		jbsr fmt_dump
+ 607      0000 
+ 608 0580 3839 0000 		move.w state+72,%d4
+ 608      0000 
+ 609 0586 3404      		move.w %d4,%d2
+ 610 0588 4842      		swap %d2
+ 611 058a 3439 0000 		mov.w state+74,%d2
+ 611      0000 
+ 612 0590 2F02      		move.l %d2,-(%sp)
+ 613 0592 4879 0000 		pea .LC1
+ 613      0000 
+ 614 0598 45F9 0000 		lea cprintf,%a2
+ 614      0000 
+ 615 059e 4E92      		jbsr (%a2)
+ 616 05a0 7AFE      		moveq #-2,%d5
+ 617 05a2 CA82      		and.l %d2,%d5
+ 618 05a4 2F05      		move.l %d5,-(%sp)
+ 619 05a6 4EB9 0000 		jbsr pinstr
+ 619      0000 
+ 620 05ac 4879 0000 		pea .LC2
+ 620      0000 
+ 621 05b2 4E92      		jbsr (%a2)
+ 622 05b4 4FEF 0020 		lea (32,%sp),%sp
+ 623               	.L353:
+ 624 05b8 4879 0000 		pea .LC3
+ 624      0000 
+ 625 05be 4EB9 0000 		jbsr cprintf
+ 625      0000 
+ 626 05c4 4878 0104 		pea 260.w
+ 627 05c8 4879 0000 		pea cmd_buffer
+ 627      0000 
+ 628 05ce 4EB9 0000 		jbsr getline
+ 628      0000 
+ 629 05d4 4FEF 000C 		lea (12,%sp),%sp
+68K GAS  debug.s 			page 14
+
+
+ 630 05d8 41F9 0000 		lea cmd_buffer,%a0
+ 630      0000 
+ 631 05de 4A80      		tst.l %d0
+ 632 05e0 6604      		jbne .L147
+ 633 05e2 60D4      		jbra .L353
+ 634               	.L148:
+ 635 05e4 5288      		addq.l #1,%a0
+ 636               	.L147:
+ 637 05e6 1210      		move.b (%a0),%d1
+ 638 05e8 0C01 0020 		cmp.b #32,%d1
+ 639 05ec 67F6      		jbeq .L148
+ 640 05ee 0C01 0009 		cmp.b #9,%d1
+ 641 05f2 67F0      		jbeq .L148
+ 642 05f4 43E8 0001 		lea (1,%a0),%a1
+ 643 05f8 2D49 FFFC 		move.l %a1,-4(%fp)
+ 644 05fc 1001      		move.b %d1,%d0
+ 645 05fe 4880      		ext.w %d0
+ 646 0600 3440      		move.w %d0,%a2
+ 647 0602 41EA FF9F 		lea (-97,%a2),%a0
+ 648 0606 7019      		moveq #25,%d0
+ 649 0608 B088      		cmp.l %a0,%d0
+ 650 060a 650C      		jbcs .L151
+ 651 060c 0A01 0020 		eor.b #32,%d1
+ 652 0610 1001      		move.b %d1,%d0
+ 653 0612 4880      		ext.w %d0
+ 654 0614 3040      		move.w %d0,%a0
+ 655 0616 6002      		jbra .L153
+ 656               	.L151:
+ 657 0618 204A      		move.l %a2,%a0
+ 658               	.L153:
+ 659 061a 41E8 FFBE 		lea (-66,%a0),%a0
+ 660 061e 7213      		moveq #19,%d1
+ 661 0620 B288      		cmp.l %a0,%d1
+ 662 0622 6500 0770 		jbcs .L154
+ 663 0626 D1C8      		add.l %a0,%a0
+ 664               		.set .LI166,.+2
+ 665 0628 303B 8806 		move.w .L166-.LI166.b(%pc,%a0.l),%d0
+ 666 062c 4EFB 0002 		jmp %pc@(2,%d0:w)
+ 667               		.align	2
+ 668               		.swbeg	&20
+ 669               	.L166:
+ 670 0630 002E      		.word .L155-.L166
+ 671 0632 0764      		.word .L154-.L166
+ 672 0634 02B4      		.word .L156-.L166
+ 673 0636 0764      		.word .L154-.L166
+ 674 0638 0764      		.word .L154-.L166
+ 675 063a 0682      		.word .L346-.L166
+ 676 063c 0764      		.word .L154-.L166
+ 677 063e 03A8      		.word .L158-.L166
+ 678 0640 0764      		.word .L154-.L166
+ 679 0642 0764      		.word .L154-.L166
+ 680 0644 0764      		.word .L154-.L166
+ 681 0646 0764      		.word .L154-.L166
+ 682 0648 03D8      		.word .L159-.L166
+ 683 064a 0416      		.word .L160-.L166
+ 684 064c 0764      		.word .L154-.L166
+ 685 064e 077E      		.word .L326-.L166
+68K GAS  debug.s 			page 15
+
+
+ 686 0650 0460      		.word .L343-.L166
+ 687 0652 0580      		.word .L163-.L166
+ 688 0654 068A      		.word .L164-.L166
+ 689 0656 0028      		.word .L165-.L166
+ 690               	.L165:
+ 691 0658 2049      		move.l %a1,%a0
+ 692 065a 6000 0682 		jbra .L167
+ 693               	.L155:
+ 694 065e 1219      		move.b (%a1)+,%d1
+ 695 0660 2449      		move.l %a1,%a2
+ 696 0662 2D49 FFFC 		move.l %a1,-4(%fp)
+ 697 0666 1001      		move.b %d1,%d0
+ 698 0668 4880      		ext.w %d0
+ 699 066a 3240      		move.w %d0,%a1
+ 700 066c 41E9 FF9F 		lea (-97,%a1),%a0
+ 701 0670 7419      		moveq #25,%d2
+ 702 0672 B488      		cmp.l %a0,%d2
+ 703 0674 650C      		jbcs .L168
+ 704 0676 0A01 0020 		eor.b #32,%d1
+ 705 067a 1001      		move.b %d1,%d0
+ 706 067c 4880      		ext.w %d0
+ 707 067e 3040      		move.w %d0,%a0
+ 708 0680 6002      		jbra .L170
+ 709               	.L168:
+ 710 0682 2049      		move.l %a1,%a0
+ 711               	.L170:
+ 712 0684 7845      		moveq #69,%d4
+ 713 0686 B888      		cmp.l %a0,%d4
+ 714 0688 6700 00E8 		jbeq .L175
+ 715 068c 6D16      		jblt .L177
+ 716 068e 7043      		moveq #67,%d0
+ 717 0690 B088      		cmp.l %a0,%d0
+ 718 0692 6726      		jbeq .L340
+ 719 0694 6D00 0098 		jblt .L174
+ 720 0698 7220      		moveq #32,%d1
+ 721 069a B288      		cmp.l %a0,%d1
+ 722 069c 6600 0472 		jbne .L350
+ 723 06a0 6000 0170 		jbra .L172
+ 724               	.L177:
+ 725 06a4 744C      		moveq #76,%d2
+ 726 06a6 B488      		cmp.l %a0,%d2
+ 727 06a8 6700 0110 		jbeq .L176
+ 728 06ac 7850      		moveq #80,%d4
+ 729 06ae B888      		cmp.l %a0,%d4
+ 730 06b0 6600 045E 		jbne .L350
+ 731 06b4 6000 015C 		jbra .L172
+ 732               	.L178:
+ 733 06b8 528A      		addq.l #1,%a2
+ 734               	.L340:
+ 735 06ba 1012      		move.b (%a2),%d0
+ 736 06bc 0C00 0020 		cmp.b #32,%d0
+ 737 06c0 67F6      		jbeq .L178
+ 738 06c2 0C00 0009 		cmp.b #9,%d0
+ 739 06c6 67F0      		jbeq .L178
+ 740 06c8 0C00 002A 		cmp.b #42,%d0
+ 741 06cc 660E      		jbne .L181
+ 742 06ce 4279 0000 		clr.w my_errno
+68K GAS  debug.s 			page 16
+
+
+ 742      0000 
+ 743 06d4 4241      		clr.w %d1
+ 744 06d6 327C 000F 		move.w #15,%a1
+ 745 06da 6020      		jbra .L334
+ 746               	.L181:
+ 747 06dc 4878 000A 		pea 10.w
+ 748 06e0 42A7      		clr.l -(%sp)
+ 749 06e2 2F0A      		move.l %a2,-(%sp)
+ 750 06e4 4EB9 0000 		jbsr strtoul
+ 750      0000 
+ 751 06ea 4FEF 000C 		lea (12,%sp),%sp
+ 752 06ee 4A79 0000 		tst.w my_errno
+ 752      0000 
+ 753 06f4 6700 06B0 		jbeq .L184
+ 754 06f8 6000 0416 		jbra .L350
+ 755               	.L334:
+ 756 06fc 7000      		moveq #0,%d0
+ 757 06fe 3001      		move.w %d1,%d0
+ 758 0700 41F9 0000 		lea breakpoint,%a0
+ 758      0000 
+ 759 0706 E788      		lsl.l #3,%d0
+ 760 0708 4270 0800 		clr.w (%a0,%d0.l)
+ 761 070c 4270 0802 		clr.w 2(%a0,%d0.l)
+ 762 0710 2040      		move.l %d0,%a0
+ 763 0712 D1FC 0000 		add.l #breakpoint+4,%a0
+ 763      0000 
+ 764 0718 4250      		clr.w (%a0)
+ 765 071a 2040      		move.l %d0,%a0
+ 766 071c D1FC 0000 		add.l #breakpoint+6,%a0
+ 766      0000 
+ 767 0722 4250      		clr.w (%a0)
+ 768 0724 5241      		addq.w #1,%d1
+ 769 0726 B249      		cmp.w %a1,%d1
+ 770 0728 6200 FE8E 		jbhi .L353
+ 771 072c 60CE      		jbra .L334
+ 772               	.L174:
+ 773 072e 4878 000A 		pea 10.w
+ 774 0732 42A7      		clr.l -(%sp)
+ 775 0734 2F0A      		move.l %a2,-(%sp)
+ 776 0736 4EB9 0000 		jbsr strtoul
+ 776      0000 
+ 777 073c 4FEF 000C 		lea (12,%sp),%sp
+ 778 0740 4A79 0000 		tst.w my_errno
+ 778      0000 
+ 779 0746 6600 03C8 		jbne .L350
+ 780 074a 0C40 000F 		cmp.w #15,%d0
+ 781 074e 6200 03C0 		jbhi .L350
+ 782 0752 0280 0000 		and.l #65535,%d0
+ 782      FFFF 
+ 783 0758 E788      		lsl.l #3,%d0
+ 784 075a 2040      		move.l %d0,%a0
+ 785 075c D1FC 0000 		add.l #breakpoint+6,%a0
+ 785      0000 
+ 786 0762 3010      		move.w (%a0),%d0
+ 787 0764 0800 0000 		btst #0,%d0
+ 788 0768 6700 03A6 		jbeq .L350
+ 789 076c 0240 FFFD 		and.w #-3,%d0
+68K GAS  debug.s 			page 17
+
+
+ 790 0770 6042      		jbra .L349
+ 791               	.L175:
+ 792 0772 4878 000A 		pea 10.w
+ 793 0776 42A7      		clr.l -(%sp)
+ 794 0778 2F0A      		move.l %a2,-(%sp)
+ 795 077a 4EB9 0000 		jbsr strtoul
+ 795      0000 
+ 796 0780 4FEF 000C 		lea (12,%sp),%sp
+ 797 0784 4A79 0000 		tst.w my_errno
+ 797      0000 
+ 798 078a 6600 0384 		jbne .L350
+ 799 078e 0C40 000F 		cmp.w #15,%d0
+ 800 0792 6200 037C 		jbhi .L350
+ 801 0796 0280 0000 		and.l #65535,%d0
+ 801      FFFF 
+ 802 079c E788      		lsl.l #3,%d0
+ 803 079e 2040      		move.l %d0,%a0
+ 804 07a0 D1FC 0000 		add.l #breakpoint+6,%a0
+ 804      0000 
+ 805 07a6 3010      		move.w (%a0),%d0
+ 806 07a8 0800 0000 		btst #0,%d0
+ 807 07ac 6700 0362 		jbeq .L350
+ 808 07b0 0040 0002 		or.w #2,%d0
+ 809               	.L349:
+ 810 07b4 3080      		move.w %d0,(%a0)
+ 811 07b6 6000 FE00 		jbra .L353
+ 812               	.L176:
+ 813 07ba 7800      		moveq #0,%d4
+ 814 07bc 45F9 0000 		lea breakpoint+6,%a2
+ 814      0000 
+ 815 07c2 7600      		moveq #0,%d3
+ 816               	.L194:
+ 817 07c4 7000      		moveq #0,%d0
+ 818 07c6 3012      		move.w (%a2),%d0
+ 819 07c8 0800 0000 		btst #0,%d0
+ 820 07cc 6734      		jbeq .L195
+ 821 07ce 41F9 0000 		lea breakpoint,%a0
+ 821      0000 
+ 822 07d4 0800 0001 		btst #1,%d0
+ 823 07d8 57C0      		seq %d0
+ 824 07da 4880      		ext.w %d0
+ 825 07dc 3240      		move.w %d0,%a1
+ 826 07de 3230 3800 		move.w (%a0,%d3.l),%d1
+ 827 07e2 3001      		move.w %d1,%d0
+ 828 07e4 4840      		swap %d0
+ 829 07e6 3030 3802 		mov.w 2(%a0,%d3.l),%d0
+ 830 07ea 2F00      		move.l %d0,-(%sp)
+ 831 07ec 4869 0065 		pea 101(%a1)
+ 832 07f0 2F04      		move.l %d4,-(%sp)
+ 833 07f2 4879 0000 		pea .LC4
+ 833      0000 
+ 834 07f8 4EB9 0000 		jbsr cprintf
+ 834      0000 
+ 835 07fe 4FEF 0010 		lea (16,%sp),%sp
+ 836               	.L195:
+ 837 0802 5284      		addq.l #1,%d4
+ 838 0804 5083      		addq.l #8,%d3
+68K GAS  debug.s 			page 18
+
+
+ 839 0806 508A      		addq.l #8,%a2
+ 840 0808 7410      		moveq #16,%d2
+ 841 080a B484      		cmp.l %d4,%d2
+ 842 080c 6700 FDAA 		jbeq .L353
+ 843 0810 60B2      		jbra .L194
+ 844               	.L172:
+ 845 0812 2F39 0000 		move.l radix,-(%sp)
+ 845      0000 
+ 846 0818 42A7      		clr.l -(%sp)
+ 847 081a 2F0A      		move.l %a2,-(%sp)
+ 848 081c 4EB9 0000 		jbsr strtoul
+ 848      0000 
+ 849 0822 4FEF 000C 		lea (12,%sp),%sp
+ 850 0826 4A79 0000 		tst.w my_errno
+ 850      0000 
+ 851 082c 6600 02E2 		jbne .L350
+ 852 0830 2400      		move.l %d0,%d2
+ 853 0832 0282 003F 		and.l #4194303,%d2
+ 853      FFFF 
+ 854 0838 0800 0000 		btst #0,%d0
+ 855 083c 6600 02D2 		jbne .L350
+ 856 0840 0C82 0000 		cmp.l #4095,%d2
+ 856      0FFF 
+ 857 0846 6F00 02C8 		jble .L350
+ 858 084a 0C82 0037 		cmp.l #3670015,%d2
+ 858      FFFF 
+ 859 0850 6E00 02BE 		jbgt .L350
+ 860 0854 7600      		moveq #0,%d3
+ 861 0856 43F9 0000 		lea breakpoint+6,%a1
+ 861      0000 
+ 862 085c 7200      		moveq #0,%d1
+ 863               	.L205:
+ 864 085e 0829 0000 		btst #0,1(%a1)
+ 864      0001 
+ 865 0864 6718      		jbeq .L206
+ 866 0866 41F9 0000 		lea breakpoint,%a0
+ 866      0000 
+ 867 086c 3830 1800 		move.w (%a0,%d1.l),%d4
+ 868 0870 3004      		move.w %d4,%d0
+ 869 0872 4840      		swap %d0
+ 870 0874 3030 1802 		mov.w 2(%a0,%d1.l),%d0
+ 871 0878 B480      		cmp.l %d0,%d2
+ 872 087a 6700 0294 		jbeq .L350
+ 873               	.L206:
+ 874 087e 5283      		addq.l #1,%d3
+ 875 0880 5081      		addq.l #8,%d1
+ 876 0882 5089      		addq.l #8,%a1
+ 877 0884 7010      		moveq #16,%d0
+ 878 0886 B083      		cmp.l %d3,%d0
+ 879 0888 66D4      		jbne .L205
+ 880 088a 7200      		moveq #0,%d1
+ 881 088c 41F9 0000 		lea breakpoint+6,%a0
+ 881      0000 
+ 882               	.L210:
+ 883 0892 0828 0000 		btst #0,1(%a0)
+ 883      0001 
+ 884 0898 670E      		jbeq .L211
+68K GAS  debug.s 			page 19
+
+
+ 885 089a 5281      		addq.l #1,%d1
+ 886 089c 5088      		addq.l #8,%a0
+ 887 089e 7810      		moveq #16,%d4
+ 888 08a0 B881      		cmp.l %d1,%d4
+ 889 08a2 6700 026C 		jbeq .L350
+ 890 08a6 60EA      		jbra .L210
+ 891               	.L211:
+ 892 08a8 0C82 003F 		cmp.l #4161535,%d2
+ 892      7FFF 
+ 893 08ae 6E00 0260 		jbgt .L350
+ 894 08b2 41F9 0000 		lea breakpoint,%a0
+ 894      0000 
+ 895 08b8 E789      		lsl.l #3,%d1
+ 896 08ba 2002      		move.l %d2,%d0
+ 897 08bc 4240      		clr.w %d0
+ 898 08be 4840      		swap %d0
+ 899 08c0 3180 1800 		move.w %d0,(%a0,%d1.l)
+ 900 08c4 3182 1802 		move.w %d2,2(%a0,%d1.l)
+ 901 08c8 2041      		move.l %d1,%a0
+ 902 08ca D1FC 0000 		add.l #breakpoint+4,%a0
+ 902      0000 
+ 903 08d0 2242      		move.l %d2,%a1
+ 904 08d2 3091      		move.w (%a1),(%a0)
+ 905 08d4 2041      		move.l %d1,%a0
+ 906 08d6 D1FC 0000 		add.l #breakpoint+6,%a0
+ 906      0000 
+ 907 08dc 30BC 0003 		move.w #3,(%a0)
+ 908 08e0 6000 FCD6 		jbra .L353
+ 909               	.L156:
+ 910 08e4 1219      		move.b (%a1)+,%d1
+ 911 08e6 2609      		move.l %a1,%d3
+ 912 08e8 2D49 FFFC 		move.l %a1,-4(%fp)
+ 913 08ec 1001      		move.b %d1,%d0
+ 914 08ee 4880      		ext.w %d0
+ 915 08f0 3240      		move.w %d0,%a1
+ 916 08f2 41E9 FF9F 		lea (-97,%a1),%a0
+ 917 08f6 7019      		moveq #25,%d0
+ 918 08f8 B088      		cmp.l %a0,%d0
+ 919 08fa 650C      		jbcs .L216
+ 920 08fc 0A01 0020 		eor.b #32,%d1
+ 921 0900 1001      		move.b %d1,%d0
+ 922 0902 4880      		ext.w %d0
+ 923 0904 3040      		move.w %d0,%a0
+ 924 0906 6002      		jbra .L218
+ 925               	.L216:
+ 926 0908 2049      		move.l %a1,%a0
+ 927               	.L218:
+ 928 090a 7244      		moveq #68,%d1
+ 929 090c B288      		cmp.l %a0,%d1
+ 930 090e 671E      		jbeq .L222
+ 931 0910 6D0E      		jblt .L224
+ 932 0912 7442      		moveq #66,%d2
+ 933 0914 B488      		cmp.l %a0,%d2
+ 934 0916 671E      		jbeq .L220
+ 935 0918 7843      		moveq #67,%d4
+ 936 091a B888      		cmp.l %a0,%d4
+ 937 091c 6624      		jbne .L219
+68K GAS  debug.s 			page 20
+
+
+ 938 091e 6012      		jbra .L221
+ 939               	.L224:
+ 940 0920 704C      		moveq #76,%d0
+ 941 0922 B088      		cmp.l %a0,%d0
+ 942 0924 6708      		jbeq .L222
+ 943 0926 7257      		moveq #87,%d1
+ 944 0928 B288      		cmp.l %a0,%d1
+ 945 092a 6616      		jbne .L219
+ 946 092c 600C      		jbra .L223
+ 947               	.L222:
+ 948 092e 7604      		moveq #4,%d3
+ 949 0930 600A      		jbra .L225
+ 950               	.L221:
+ 951 0932 7603      		moveq #3,%d3
+ 952 0934 6006      		jbra .L225
+ 953               	.L220:
+ 954 0936 7601      		moveq #1,%d3
+ 955 0938 6002      		jbra .L225
+ 956               	.L223:
+ 957 093a 7602      		moveq #2,%d3
+ 958               	.L225:
+ 959 093c 206E FFFC 		move.l -4(%fp),%a0
+ 960 0940 600C      		jbra .L226
+ 961               	.L219:
+ 962 0942 5383      		subq.l #1,%d3
+ 963 0944 2D43 FFFC 		move.l %d3,-4(%fp)
+ 964 0948 260D      		move.l %a5,%d3
+ 965 094a 60F0      		jbra .L225
+ 966               	.L227:
+ 967 094c 5288      		addq.l #1,%a0
+ 968               	.L226:
+ 969 094e 1010      		move.b (%a0),%d0
+ 970 0950 0C00 0020 		cmp.b #32,%d0
+ 971 0954 67F6      		jbeq .L227
+ 972 0956 0C00 0009 		cmp.b #9,%d0
+ 973 095a 67F0      		jbeq .L227
+ 974 095c 2D48 FFFC 		move.l %a0,-4(%fp)
+ 975 0960 0C00 002A 		cmp.b #42,%d0
+ 976 0964 6616      		jbne .L230
+ 977               	.L354:
+ 978 0966 5288      		addq.l #1,%a0
+ 979 0968 1010      		move.b (%a0),%d0
+ 980 096a 0C00 0020 		cmp.b #32,%d0
+ 981 096e 67F6      		jbeq .L354
+ 982 0970 0C00 0009 		cmp.b #9,%d0
+ 983 0974 67F0      		jbeq .L354
+ 984 0976 2D48 FFFC 		move.l %a0,-4(%fp)
+ 985 097a 6016      		jbra .L236
+ 986               	.L230:
+ 987 097c 4A00      		tst.b %d0
+ 988 097e 6712      		jbeq .L236
+ 989 0980 42A7      		clr.l -(%sp)
+ 990 0982 486E FFFC 		pea -4(%fp)
+ 991 0986 2F08      		move.l %a0,-(%sp)
+ 992 0988 6100 F9B6 		jbsr eval
+ 993 098c 2E00      		move.l %d0,%d7
+ 994 098e 4FEF 000C 		lea (12,%sp),%sp
+68K GAS  debug.s 			page 21
+
+
+ 995               	.L236:
+ 996 0992 206E FFFC 		move.l -4(%fp),%a0
+ 997 0996 6002      		jbra .L238
+ 998               	.L239:
+ 999 0998 5288      		addq.l #1,%a0
+ 1000               	.L238:
+ 1001 099a 1010      		move.b (%a0),%d0
+ 1002 099c 0C00 0020 		cmp.b #32,%d0
+ 1003 09a0 67F6      		jbeq .L239
+ 1004 09a2 0C00 0009 		cmp.b #9,%d0
+ 1005 09a6 67F0      		jbeq .L239
+ 1006 09a8 2D48 FFFC 		move.l %a0,-4(%fp)
+ 1007 09ac 4A00      		tst.b %d0
+ 1008 09ae 6710      		jbeq .L242
+ 1009 09b0 42A7      		clr.l -(%sp)
+ 1010 09b2 42A7      		clr.l -(%sp)
+ 1011 09b4 2F08      		move.l %a0,-(%sp)
+ 1012 09b6 6100 F988 		jbsr eval
+ 1013 09ba 2840      		move.l %d0,%a4
+ 1014 09bc 4FEF 000C 		lea (12,%sp),%sp
+ 1015               	.L242:
+ 1016 09c0 2F0C      		move.l %a4,-(%sp)
+ 1017 09c2 2F07      		move.l %d7,-(%sp)
+ 1018 09c4 2F03      		move.l %d3,-(%sp)
+ 1019 09c6 4EB9 0000 		jbsr fmt_dump
+ 1019      0000 
+ 1020 09cc DE8C      		add.l %a4,%d7
+ 1021 09ce 2A43      		move.l %d3,%a5
+ 1022 09d0 4FEF 000C 		lea (12,%sp),%sp
+ 1023 09d4 6000 FBE2 		jbra .L353
+ 1024               	.L158:
+ 1025 09d8 42A7      		clr.l -(%sp)
+ 1026 09da 42A7      		clr.l -(%sp)
+ 1027 09dc 2F09      		move.l %a1,-(%sp)
+ 1028 09de 6100 F960 		jbsr eval
+ 1029 09e2 4FEF 000C 		lea (12,%sp),%sp
+ 1030 09e6 4A79 0000 		tst.w my_errno
+ 1030      0000 
+ 1031 09ec 6600 FBCA 		jbne .L353
+ 1032 09f0 0280 0000 		and.l #16383,%d0
+ 1032      3FFF 
+ 1033 09f6 2040      		move.l %d0,%a0
+ 1034 09f8 7000      		moveq #0,%d0
+ 1035 09fa 1028 8000 		move.b -32768(%a0),%d0
+ 1036 09fe 2F00      		move.l %d0,-(%sp)
+ 1037 0a00 4879 0000 		pea .LC5
+ 1037      0000 
+ 1038 0a06 6028      		jbra .L351
+ 1039               	.L159:
+ 1040 0a08 4878 000A 		pea 10.w
+ 1041 0a0c 42A7      		clr.l -(%sp)
+ 1042 0a0e 2F09      		move.l %a1,-(%sp)
+ 1043 0a10 4EB9 0000 		jbsr strtoul
+ 1043      0000 
+ 1044 0a16 2200      		move.l %d0,%d1
+ 1045 0a18 5580      		subq.l #2,%d0
+ 1046 0a1a 4FEF 000C 		lea (12,%sp),%sp
+68K GAS  debug.s 			page 22
+
+
+ 1047 0a1e 740E      		moveq #14,%d2
+ 1048 0a20 B480      		cmp.l %d0,%d2
+ 1049 0a22 6418      		jbcc .L245
+ 1050 0a24 2F39 0000 		move.l radix,-(%sp)
+ 1050      0000 
+ 1051 0a2a 4879 0000 		pea .LC6
+ 1051      0000 
+ 1052               	.L351:
+ 1053 0a30 4EB9 0000 		jbsr cprintf
+ 1053      0000 
+ 1054 0a36 508F      		addq.l #8,%sp
+ 1055 0a38 6000 FB7E 		jbra .L353
+ 1056               	.L245:
+ 1057 0a3c 23C1 0000 		move.l %d1,radix
+ 1057      0000 
+ 1058 0a42 6000 FB74 		jbra .L353
+ 1059               	.L160:
+ 1060 0a46 42A7      		clr.l -(%sp)
+ 1061 0a48 260E      		move.l %fp,%d3
+ 1062 0a4a 5983      		subq.l #4,%d3
+ 1063 0a4c 2F03      		move.l %d3,-(%sp)
+ 1064 0a4e 2F09      		move.l %a1,-(%sp)
+ 1065 0a50 45FA F8EE 		lea eval,%a2
+ 1066 0a54 4E92      		jbsr (%a2)
+ 1067 0a56 2400      		move.l %d0,%d2
+ 1068 0a58 4FEF 000C 		lea (12,%sp),%sp
+ 1069 0a5c 4A79 0000 		tst.w my_errno
+ 1069      0000 
+ 1070 0a62 6600 FB54 		jbne .L353
+ 1071 0a66 42A7      		clr.l -(%sp)
+ 1072 0a68 2F03      		move.l %d3,-(%sp)
+ 1073 0a6a 2F2E FFFC 		move.l -4(%fp),-(%sp)
+ 1074 0a6e 4E92      		jbsr (%a2)
+ 1075 0a70 4FEF 000C 		lea (12,%sp),%sp
+ 1076 0a74 4A79 0000 		tst.w my_errno
+ 1076      0000 
+ 1077 0a7a 6600 FB3C 		jbne .L353
+ 1078 0a7e 0282 0000 		and.l #16383,%d2
+ 1078      3FFF 
+ 1079 0a84 2042      		move.l %d2,%a0
+ 1080 0a86 1140 8000 		move.b %d0,-32768(%a0)
+ 1081 0a8a 6000 FB2C 		jbra .L353
+ 1082               	.L249:
+ 1083 0a8e 5289      		addq.l #1,%a1
+ 1084               	.L343:
+ 1085 0a90 1011      		move.b (%a1),%d0
+ 1086 0a92 0C00 0020 		cmp.b #32,%d0
+ 1087 0a96 67F6      		jbeq .L249
+ 1088 0a98 0C00 0009 		cmp.b #9,%d0
+ 1089 0a9c 67F0      		jbeq .L249
+ 1090 0a9e 4880      		ext.w %d0
+ 1091 0aa0 2649      		move.l %a1,%a3
+ 1092 0aa2 6006      		jbra .L252
+ 1093               	.L253:
+ 1094 0aa4 528B      		addq.l #1,%a3
+ 1095 0aa6 1013      		move.b (%a3),%d0
+ 1096 0aa8 4880      		ext.w %d0
+68K GAS  debug.s 			page 23
+
+
+ 1097               	.L252:
+ 1098 0aaa 3440      		move.w %d0,%a2
+ 1099 0aac 41EA FF9F 		lea (-97,%a2),%a0
+ 1100 0ab0 7019      		moveq #25,%d0
+ 1101 0ab2 B088      		cmp.l %a0,%d0
+ 1102 0ab4 64EE      		jbcc .L253
+ 1103 0ab6 41EA FFBF 		lea (-65,%a2),%a0
+ 1104 0aba B088      		cmp.l %a0,%d0
+ 1105 0abc 64E6      		jbcc .L253
+ 1106 0abe 41EA FFD0 		lea (-48,%a2),%a0
+ 1107 0ac2 7209      		moveq #9,%d1
+ 1108 0ac4 B288      		cmp.l %a0,%d1
+ 1109 0ac6 64DC      		jbcc .L253
+ 1110 0ac8 B3CB      		cmp.l %a3,%a1
+ 1111 0aca 56C0      		sne %d0
+ 1112 0acc 4880      		ext.w %d0
+ 1113 0ace 48C0      		ext.l %d0
+ 1114 0ad0 2409      		move.l %a1,%d2
+ 1115 0ad2 C480      		and.l %d0,%d2
+ 1116 0ad4 2242      		move.l %d2,%a1
+ 1117 0ad6 1013      		move.b (%a3),%d0
+ 1118 0ad8 6708      		jbeq .L259
+ 1119 0ada 13C0 0000 		move.b %d0,charsave
+ 1119      0000 
+ 1120 0ae0 4213      		clr.b (%a3)
+ 1121               	.L259:
+ 1122 0ae2 2D4B FFFC 		move.l %a3,-4(%fp)
+ 1123 0ae6 2D49 FFF8 		move.l %a1,-8(%fp)
+ 1124 0aea 6700 FA68 		jbeq .L352
+ 1125 0aee 4878 0001 		pea 1.w
+ 1126 0af2 486E FFF8 		pea -8(%fp)
+ 1127 0af6 2F09      		move.l %a1,-(%sp)
+ 1128 0af8 4879 0000 		pea builtin
+ 1128      0000 
+ 1129 0afe 6100 F6FE 		jbsr lookup
+ 1130 0b02 3800      		move.w %d0,%d4
+ 1131 0b04 4FEF 0010 		lea (16,%sp),%sp
+ 1132 0b08 4A79 0000 		tst.w my_errno
+ 1132      0000 
+ 1133 0b0e 6708      		jbeq .L263
+ 1134               	.L350:
+ 1135 0b10 6100 F64A 		jbsr cmd_error
+ 1136 0b14 6000 FAA2 		jbra .L353
+ 1137               	.L263:
+ 1138 0b18 7600      		moveq #0,%d3
+ 1139 0b1a 3600      		move.w %d0,%d3
+ 1140 0b1c 2239 0000 		move.l lookup_value,%d1
+ 1140      0000 
+ 1141 0b22 203C 0000 		move.l #.LC7,%d0
+ 1141      0000 
+ 1142 0b28 0C44 0013 		cmp.w #19,%d4
+ 1143 0b2c 6712      		jbeq .L267
+ 1144 0b2e 203C 0000 		move.l #.LC8,%d0
+ 1144      0000 
+ 1145 0b34 740E      		moveq #14,%d2
+ 1146 0b36 B483      		cmp.l %d3,%d2
+ 1147 0b38 6C06      		jbge .L267
+68K GAS  debug.s 			page 24
+
+
+ 1148 0b3a 203C 0000 		move.l #.LC9,%d0
+ 1148      0000 
+ 1149               	.L267:
+ 1150 0b40 2F01      		move.l %d1,-(%sp)
+ 1151 0b42 2F00      		move.l %d0,-(%sp)
+ 1152 0b44 4EB9 0000 		jbsr cprintf
+ 1152      0000 
+ 1153 0b4a 4878 0104 		pea 260.w
+ 1154 0b4e 4879 0000 		pea cmd_buffer
+ 1154      0000 
+ 1155 0b54 4EB9 0000 		jbsr getline
+ 1155      0000 
+ 1156 0b5a 4FEF 0010 		lea (16,%sp),%sp
+ 1157 0b5e 4A80      		tst.l %d0
+ 1158 0b60 6700 FA56 		jbeq .L353
+ 1159 0b64 42A7      		clr.l -(%sp)
+ 1160 0b66 42A7      		clr.l -(%sp)
+ 1161 0b68 4879 0000 		pea cmd_buffer
+ 1161      0000 
+ 1162 0b6e 6100 F7D0 		jbsr eval
+ 1163 0b72 2400      		move.l %d0,%d2
+ 1164 0b74 4FEF 000C 		lea (12,%sp),%sp
+ 1165 0b78 4A79 0000 		tst.w my_errno
+ 1165      0000 
+ 1166 0b7e 6600 FA38 		jbne .L353
+ 1167 0b82 0C44 0013 		cmp.w #19,%d4
+ 1168 0b86 660A      		jbne .L272
+ 1169 0b88 33C0 0000 		move.w %d0,state+78
+ 1169      0000 
+ 1170 0b8e 6000 FA28 		jbra .L353
+ 1171               	.L272:
+ 1172 0b92 41F9 0000 		lea state,%a0
+ 1172      0000 
+ 1173 0b98 2003      		move.l %d3,%d0
+ 1174 0b9a D083      		add.l %d3,%d0
+ 1175 0b9c D080      		add.l %d0,%d0
+ 1176 0b9e 2202      		move.l %d2,%d1
+ 1177 0ba0 4241      		clr.w %d1
+ 1178 0ba2 4841      		swap %d1
+ 1179 0ba4 3181 0800 		move.w %d1,(%a0,%d0.l)
+ 1180 0ba8 3182 0802 		move.w %d2,2(%a0,%d0.l)
+ 1181 0bac 6000 FA0A 		jbra .L353
+ 1182               	.L163:
+ 1183 0bb0 3079 0000 		move.w state+72,%a0
+ 1183      0000 
+ 1184 0bb6 3808      		move.w %a0,%d4
+ 1185 0bb8 4844      		swap %d4
+ 1186 0bba 3839 0000 		mov.w state+74,%d4
+ 1186      0000 
+ 1187 0bc0 2244      		move.l %d4,%a1
+ 1188 0bc2 3411      		move.w (%a1),%d2
+ 1189 0bc4 3202      		move.w %d2,%d1
+ 1190 0bc6 48C1      		ext.l %d1
+ 1191 0bc8 2001      		move.l %d1,%d0
+ 1192 0bca 0280 0000 		and.l #65408,%d0
+ 1192      FF80 
+ 1193 0bd0 0C80 0000 		cmp.l #20096,%d0
+68K GAS  debug.s 			page 25
+
+
+ 1193      4E80 
+ 1194 0bd6 6648      		jbne .L274
+ 1195 0bd8 3002      		move.w %d2,%d0
+ 1196 0bda E648      		lsr.w #3,%d0
+ 1197 0bdc 0240 0007 		and.w #7,%d0
+ 1198 0be0 0C40 0004 		cmp.w #4,%d0
+ 1199 0be4 6354      		jbls .L291
+ 1200 0be6 0C40 0005 		cmp.w #5,%d0
+ 1201 0bea 6730      		jbeq .L278
+ 1202 0bec 0C40 0007 		cmp.w #7,%d0
+ 1203 0bf0 6624      		jbne .L280
+ 1204 0bf2 3002      		move.w %d2,%d0
+ 1205 0bf4 0240 0007 		and.w #7,%d0
+ 1206 0bf8 6722      		jbeq .L278
+ 1207 0bfa 0C40 0002 		cmp.w #2,%d0
+ 1208 0bfe 671C      		jbeq .L278
+ 1209 0c00 0C40 0001 		cmp.w #1,%d0
+ 1210 0c04 6604      		jbne .L284
+ 1211 0c06 7004      		moveq #4,%d0
+ 1212 0c08 6032      		jbra .L293
+ 1213               	.L284:
+ 1214 0c0a 0C40 0003 		cmp.w #3,%d0
+ 1215 0c0e 662A      		jbne .L291
+ 1216 0c10 6100 F41C 		jbsr size_imm
+ 1217 0c14 6026      		jbra .L293
+ 1218               	.L280:
+ 1219 0c16 6100 F416 		jbsr size_imm
+ 1220 0c1a 6020      		jbra .L293
+ 1221               	.L278:
+ 1222 0c1c 7002      		moveq #2,%d0
+ 1223 0c1e 601C      		jbra .L293
+ 1224               	.L274:
+ 1225 0c20 2001      		move.l %d1,%d0
+ 1226 0c22 0280 0000 		and.l #61440,%d0
+ 1226      F000 
+ 1227 0c28 0C80 0000 		cmp.l #24576,%d0
+ 1227      6000 
+ 1228 0c2e 6610      		jbne .L289
+ 1229 0c30 4A01      		tst.b %d1
+ 1230 0c32 6606      		jbne .L291
+ 1231 0c34 303C 0002 		move.w #2,%d0
+ 1232 0c38 6002      		jbra .L293
+ 1233               	.L291:
+ 1234 0c3a 7000      		moveq #0,%d0
+ 1235               	.L293:
+ 1236 0c3c 5480      		addq.l #2,%d0
+ 1237 0c3e 604E      		jbra .L288
+ 1238               	.L289:
+ 1239 0c40 2601      		move.l %d1,%d3
+ 1240 0c42 0283 0000 		and.l #61688,%d3
+ 1240      F0F8 
+ 1241 0c48 0C83 0000 		cmp.l #20680,%d3
+ 1241      50C8 
+ 1242 0c4e 6738      		jbeq .L294
+ 1243 0c50 2001      		move.l %d1,%d0
+ 1244 0c52 0280 0000 		and.l #65520,%d0
+ 1244      FFF0 
+68K GAS  debug.s 			page 26
+
+
+ 1245 0c58 0C80 0000 		cmp.l #20032,%d0
+ 1245      4E40 
+ 1246 0c5e 672C      		jbeq .L296
+ 1247 0c60 0C42 4E76 		cmp.w #20086,%d2
+ 1248 0c64 6726      		jbeq .L296
+ 1249 0c66 0C83 0000 		cmp.l #20728,%d3
+ 1249      50F8 
+ 1250 0c6c 6614      		jbne .L299
+ 1251 0c6e 7007      		moveq #7,%d0
+ 1252 0c70 C081      		and.l %d1,%d0
+ 1253 0c72 7202      		moveq #2,%d1
+ 1254 0c74 B280      		cmp.l %d0,%d1
+ 1255 0c76 6710      		jbeq .L294
+ 1256 0c78 7403      		moveq #3,%d2
+ 1257 0c7a B480      		cmp.l %d0,%d2
+ 1258 0c7c 660E      		jbne .L296
+ 1259 0c7e 7006      		moveq #6,%d0
+ 1260 0c80 600C      		jbra .L288
+ 1261               	.L299:
+ 1262 0c82 4878 0001 		pea 1.w
+ 1263 0c86 604A      		jbra .L347
+ 1264               	.L294:
+ 1265 0c88 7004      		moveq #4,%d0
+ 1266 0c8a 6002      		jbra .L288
+ 1267               	.L296:
+ 1268 0c8c 7002      		moveq #2,%d0
+ 1269               	.L288:
+ 1270 0c8e D084      		add.l %d4,%d0
+ 1271 0c90 2200      		move.l %d0,%d1
+ 1272 0c92 4241      		clr.w %d1
+ 1273 0c94 4841      		swap %d1
+ 1274 0c96 33C1 0000 		move.w %d1,breakpoint+128
+ 1274      0000 
+ 1275 0c9c 33C0 0000 		move.w %d0,breakpoint+130
+ 1275      0000 
+ 1276 0ca2 2040      		move.l %d0,%a0
+ 1277 0ca4 33D0 0000 		move.w (%a0),breakpoint+132
+ 1277      0000 
+ 1278 0caa 33FC 0003 		move.w #3,breakpoint+134
+ 1278      0000 0000 
+ 1279               	.L346:
+ 1280 0cb2 6100 F50A 		jbsr execute_go
+ 1281 0cb6 6000 F89C 		jbra .L352
+ 1282               	.L164:
+ 1283 0cba 42A7      		clr.l -(%sp)
+ 1284 0cbc 486E FFFC 		pea -4(%fp)
+ 1285 0cc0 2F09      		move.l %a1,-(%sp)
+ 1286 0cc2 6100 F67C 		jbsr eval
+ 1287 0cc6 4FEF 000C 		lea (12,%sp),%sp
+ 1288 0cca 4A80      		tst.l %d0
+ 1289 0ccc 6E02      		jbgt .L303
+ 1290 0cce 7001      		moveq #1,%d0
+ 1291               	.L303:
+ 1292 0cd0 2F00      		move.l %d0,-(%sp)
+ 1293               	.L347:
+ 1294 0cd2 6100 F49E 		jbsr execute_trace
+ 1295 0cd6 588F      		addq.l #4,%sp
+68K GAS  debug.s 			page 27
+
+
+ 1296 0cd8 6000 F87A 		jbra .L352
+ 1297               	.L305:
+ 1298 0cdc 5288      		addq.l #1,%a0
+ 1299               	.L167:
+ 1300 0cde 1010      		move.b (%a0),%d0
+ 1301 0ce0 0C00 0020 		cmp.b #32,%d0
+ 1302 0ce4 67F6      		jbeq .L305
+ 1303 0ce6 0C00 0009 		cmp.b #9,%d0
+ 1304 0cea 67F0      		jbeq .L305
+ 1305 0cec 2D48 FFFC 		move.l %a0,-4(%fp)
+ 1306 0cf0 0C00 002A 		cmp.b #42,%d0
+ 1307 0cf4 6616      		jbne .L308
+ 1308               	.L355:
+ 1309 0cf6 5288      		addq.l #1,%a0
+ 1310 0cf8 1010      		move.b (%a0),%d0
+ 1311 0cfa 0C00 0020 		cmp.b #32,%d0
+ 1312 0cfe 67F6      		jbeq .L355
+ 1313 0d00 0C00 0009 		cmp.b #9,%d0
+ 1314 0d04 67F0      		jbeq .L355
+ 1315 0d06 2D48 FFFC 		move.l %a0,-4(%fp)
+ 1316 0d0a 6024      		jbra .L314
+ 1317               	.L308:
+ 1318 0d0c 4A00      		tst.b %d0
+ 1319 0d0e 6738      		jbeq .L315
+ 1320 0d10 42A7      		clr.l -(%sp)
+ 1321 0d12 486E FFFC 		pea -4(%fp)
+ 1322 0d16 2F08      		move.l %a0,-(%sp)
+ 1323 0d18 6100 F626 		jbsr eval
+ 1324 0d1c 4FEF 000C 		lea (12,%sp),%sp
+ 1325 0d20 4A79 0000 		tst.w my_errno
+ 1325      0000 
+ 1326 0d26 6604      		jbne .L317
+ 1327 0d28 2A00      		move.l %d0,%d5
+ 1328 0d2a 6004      		jbra .L314
+ 1329               	.L317:
+ 1330 0d2c 6100 F42E 		jbsr cmd_error
+ 1331               	.L314:
+ 1332 0d30 206E FFFC 		move.l -4(%fp),%a0
+ 1333 0d34 4A10      		tst.b (%a0)
+ 1334 0d36 6710      		jbeq .L315
+ 1335 0d38 42A7      		clr.l -(%sp)
+ 1336 0d3a 42A7      		clr.l -(%sp)
+ 1337 0d3c 2F08      		move.l %a0,-(%sp)
+ 1338 0d3e 6100 F600 		jbsr eval
+ 1339 0d42 2C00      		move.l %d0,%d6
+ 1340 0d44 4FEF 000C 		lea (12,%sp),%sp
+ 1341               	.L315:
+ 1342 0d48 4A86      		tst.l %d6
+ 1343 0d4a 6E04      		jbgt .L320
+ 1344 0d4c 7C01      		moveq #1,%d6
+ 1345 0d4e 6008      		jbra .L322
+ 1346               	.L320:
+ 1347 0d50 7016      		moveq #22,%d0
+ 1348 0d52 B086      		cmp.l %d6,%d0
+ 1349 0d54 6C02      		jbge .L322
+ 1350 0d56 7C16      		moveq #22,%d6
+ 1351               	.L322:
+68K GAS  debug.s 			page 28
+
+
+ 1352 0d58 72FE      		moveq #-2,%d1
+ 1353 0d5a CA81      		and.l %d1,%d5
+ 1354 0d5c 2406      		move.l %d6,%d2
+ 1355 0d5e 6026      		jbra .L324
+ 1356               	.L325:
+ 1357 0d60 2F05      		move.l %d5,-(%sp)
+ 1358 0d62 4879 0000 		pea .LC1
+ 1358      0000 
+ 1359 0d68 45F9 0000 		lea cprintf,%a2
+ 1359      0000 
+ 1360 0d6e 4E92      		jbsr (%a2)
+ 1361 0d70 2F05      		move.l %d5,-(%sp)
+ 1362 0d72 4EB9 0000 		jbsr pinstr
+ 1362      0000 
+ 1363 0d78 DA80      		add.l %d0,%d5
+ 1364 0d7a 4879 0000 		pea .LC2
+ 1364      0000 
+ 1365 0d80 4E92      		jbsr (%a2)
+ 1366 0d82 4FEF 0010 		lea (16,%sp),%sp
+ 1367               	.L324:
+ 1368 0d86 51CA FFD8 		dbra %d2,.L325
+ 1369 0d8a 4242      		clr.w %d2
+ 1370 0d8c 5382      		subq.l #1,%d2
+ 1371 0d8e 64D0      		jbcc .L325
+ 1372 0d90 6000 F826 		jbra .L353
+ 1373               	.L154:
+ 1374 0d94 4879 0000 		pea .LC10
+ 1374      0000 
+ 1375 0d9a 4EB9 0000 		jbsr cprintf
+ 1375      0000 
+ 1376 0da0 588F      		addq.l #4,%sp
+ 1377 0da2 6000 F814 		jbra .L353
+ 1378               	.L184:
+ 1379 0da6 3240      		move.w %d0,%a1
+ 1380 0da8 3200      		move.w %d0,%d1
+ 1381 0daa 6000 F950 		jbra .L334
+ 1382               	.L326:
+ 1383 0dae 4CEE 3CFC 		movm.l -48(%fp),#0x3cfc
+ 1383      FFD0 
+ 1384 0db4 4E5E      		unlk %fp
+ 1385 0db6 4E75      		rts
+ 1386               		.size	debug68, .-debug68
+ 1387               		.section	.rodata.str1.1
+ 1388               	.LC11:
+ 1389 028a 4430 00   		.string	"D0"
+ 1390               	.LC12:
+ 1391 028d 4431 00   		.string	"D1"
+ 1392               	.LC13:
+ 1393 0290 4432 00   		.string	"D2"
+ 1394               	.LC14:
+ 1395 0293 4433 00   		.string	"D3"
+ 1396               	.LC15:
+ 1397 0296 4434 00   		.string	"D4"
+ 1398               	.LC16:
+ 1399 0299 4435 00   		.string	"D5"
+ 1400               	.LC17:
+ 1401 029c 4436 00   		.string	"D6"
+68K GAS  debug.s 			page 29
+
+
+ 1402               	.LC18:
+ 1403 029f 4437 00   		.string	"D7"
+ 1404               	.LC19:
+ 1405 02a2 4130 00   		.string	"A0"
+ 1406               	.LC20:
+ 1407 02a5 4131 00   		.string	"A1"
+ 1408               	.LC21:
+ 1409 02a8 4132 00   		.string	"A2"
+ 1410               	.LC22:
+ 1411 02ab 4133 00   		.string	"A3"
+ 1412               	.LC23:
+ 1413 02ae 4134 00   		.string	"A4"
+ 1414               	.LC24:
+ 1415 02b1 4135 00   		.string	"A5"
+ 1416               	.LC25:
+ 1417 02b4 4136 00   		.string	"A6"
+ 1418               	.LC26:
+ 1419 02b7 4137 00   		.string	"A7"
+ 1420               	.LC27:
+ 1421 02ba 5353 5000 		.string	"SSP"
+ 1422               	.LC28:
+ 1423 02be 5553 5000 		.string	"USP"
+ 1424               	.LC29:
+ 1425 02c2 5043 00   		.string	"PC"
+ 1426               	.LC30:
+ 1427 02c5 5352 00   		.string	"SR"
+ 1428               	.LC31:
+ 1429 02c8 5350 00   		.string	"SP"
+ 1430               		.section	.rodata
+ 1431               		.align	2
+ 1432               		.type	builtin, @object
+ 1433               		.size	builtin, 220
+ 1434               	builtin:
+ 1435 0000 0000 0000 		.long	0
+ 1436 0004 0000 0000 		.long	.LC11
+ 1437 0008 0002      		.word	2
+ 1438 000a 0000 0001 		.long	1
+ 1439 000e 0000 0000 		.long	.LC12
+ 1440 0012 0002      		.word	2
+ 1441 0014 0000 0002 		.long	2
+ 1442 0018 0000 0000 		.long	.LC13
+ 1443 001c 0002      		.word	2
+ 1444 001e 0000 0003 		.long	3
+ 1445 0022 0000 0000 		.long	.LC14
+ 1446 0026 0002      		.word	2
+ 1447 0028 0000 0004 		.long	4
+ 1448 002c 0000 0000 		.long	.LC15
+ 1449 0030 0002      		.word	2
+ 1450 0032 0000 0005 		.long	5
+ 1451 0036 0000 0000 		.long	.LC16
+ 1452 003a 0002      		.word	2
+ 1453 003c 0000 0006 		.long	6
+ 1454 0040 0000 0000 		.long	.LC17
+ 1455 0044 0002      		.word	2
+ 1456 0046 0000 0007 		.long	7
+ 1457 004a 0000 0000 		.long	.LC18
+ 1458 004e 0002      		.word	2
+68K GAS  debug.s 			page 30
+
+
+ 1459 0050 0000 0008 		.long	8
+ 1460 0054 0000 0000 		.long	.LC19
+ 1461 0058 0002      		.word	2
+ 1462 005a 0000 0009 		.long	9
+ 1463 005e 0000 0000 		.long	.LC20
+ 1464 0062 0002      		.word	2
+ 1465 0064 0000 000A 		.long	10
+ 1466 0068 0000 0000 		.long	.LC21
+ 1467 006c 0002      		.word	2
+ 1468 006e 0000 000B 		.long	11
+ 1469 0072 0000 0000 		.long	.LC22
+ 1470 0076 0002      		.word	2
+ 1471 0078 0000 000C 		.long	12
+ 1472 007c 0000 0000 		.long	.LC23
+ 1473 0080 0002      		.word	2
+ 1474 0082 0000 000D 		.long	13
+ 1475 0086 0000 0000 		.long	.LC24
+ 1476 008a 0002      		.word	2
+ 1477 008c 0000 000E 		.long	14
+ 1478 0090 0000 0000 		.long	.LC25
+ 1479 0094 0002      		.word	2
+ 1480 0096 0000 00FF 		.long	255
+ 1481 009a 0000 0000 		.long	.LC26
+ 1482 009e 0002      		.word	2
+ 1483 00a0 0000 0010 		.long	16
+ 1484 00a4 0000 0000 		.long	.LC27
+ 1485 00a8 0003      		.word	3
+ 1486 00aa 0000 0011 		.long	17
+ 1487 00ae 0000 0000 		.long	.LC28
+ 1488 00b2 0003      		.word	3
+ 1489 00b4 0000 0012 		.long	18
+ 1490 00b8 0000 0000 		.long	.LC29
+ 1491 00bc 0002      		.word	2
+ 1492 00be 0000 0013 		.long	19
+ 1493 00c2 0000 0000 		.long	.LC30
+ 1494 00c6 0002      		.word	2
+ 1495 00c8 0000 00FF 		.long	255
+ 1496 00cc 0000 0000 		.long	.LC31
+ 1497 00d0 0002      		.word	2
+ 1498 00d2 0000 0000 		.long	0
+ 1499 00d6 0000 0000 		.long	0
+ 1500 00da 0000      		.word	0
+ 1501               		.comm	instr,2,2
+ 1502               		.comm	my_errno,2,2
+ 1503               		.comm	break_taken,1,1
+ 1504               		.comm	charsave,1,1
+ 1505               		.comm	radix,4,4
+ 1506               		.comm	breakpoint,136,2
+ 1507               		.comm	cmd_buffer,260,1
+ 1508               		.comm	lookup_value,4,4
+ 1509               		.comm	eval_error,1,1
+ 1510               		.comm	dm_start,4,4
+ 1511               		.comm	dm_count,4,4
+ 1512               		.ident	"GCC: (GNU) 4.1.1"
+68K GAS  debug.s 			page 31
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 debug.c
+                            *ABS*:000109a0 CPU
+                            *ABS*:00000001 RETAIL
+             debug.s:7      .text:00000000 is_op
+             debug.s:31     .text:0000002e size_imm
+             debug.s:75     .text:0000008a install_breaks
+                            *COM*:00000088 breakpoint
+             debug.s:99     .text:000000bc remove_breaks
+             debug.s:124    .text:00000102 check_pc
+             debug.s:164    .text:0000015c cmd_error
+             debug.s:174    .text:00000172 execute_trace
+             debug.s:205    .text:000001be execute_go
+             debug.s:229    .text:000001fe lookup
+                            *COM*:00000002 my_errno
+                            *COM*:00000004 lookup_value
+             debug.s:358    .text:00000340 eval
+                            *COM*:00000001 eval_error
+             debug.s:1434   .rodata:00000000 builtin
+                            *COM*:00000004 radix
+             debug.s:588    .text:00000534 debug68
+                            *COM*:00000104 cmd_buffer
+                            *COM*:00000001 charsave
+                            *COM*:00000002 instr
+                            *COM*:00000001 break_taken
+                            *COM*:00000004 dm_start
+                            *COM*:00000004 dm_count
+
+UNDEFINED SYMBOLS
+state
+cprintf
+Trace
+Go
+strlen
+my_strcasecmp
+strcmp
+__mulsi3
+__divsi3
+strtoul
+print_state
+fmt_dump
+pinstr
+getline

@@ -1,0 +1,750 @@
+Archive member included because of file (symbol)
+
+bios.a(main68.o)              startup.o (main68)
+bios.a(serial.o)              startup.o (sio_init)
+bios.a(cprintf.o)             bios.a(main68.o) (putch)
+bios.a(pic202.o)              startup.o (interrupt_3_timer)
+bios.a(ns202.o)               startup.o (ns202_init2)
+bios.a(bios8.o)               startup.o (bios_trap_entry)
+bios.a(string.o)              bios.a(main68.o) (my_strcasecmp)
+bios.a(wd37c65.o)             bios.a(pic202.o) (floppy_timeout)
+bios.a(setup.o)               bios.a(main68.o) (daytime_c)
+bios.a(beetle.o)              startup.o (state)
+bios.a(ff.o)                  bios.a(main68.o) (f_chdrive)
+bios.a(fmt_dump.o)            startup.o (print_state)
+bios.a(diskio.o)              bios.a(ff.o) (disk_status)
+bios.a(uart2.o)               startup.o (_uart_find)
+bios.a(memtest3.o)            startup.o (DRAM_tests)
+bios.a(strtoul.o)             bios.a(main68.o) (strtoul)
+bios.a(dsky.o)                bios.a(main68.o) (dsky_present)
+bios.a(rtc.o)                 bios.a(setup.o) (get_rtc_date)
+bios.a(ds1302.o)              bios.a(setup.o) (rtc_get_loc)
+bios.a(ppide.o)               bios.a(setup.o) (ppide_info)
+bios.a(dualide.o)             bios.a(setup.o) (dide_reset)
+bios.a(malloc.o)              bios.a(setup.o) (my_malloc)
+bios.a(dualsd.o)              bios.a(setup.o) (dsd_reset)
+bios.a(bioscall.o)            bios.a(setup.o) (bios_call)
+bios.a(fdc8272.o)             bios.a(setup.o) (operation_docb_ptr)
+bios.a(floppy.o)              bios.a(setup.o) (fdc_parameters)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+                              bios.a(main68.o) (memcmp)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+                              bios.a(main68.o) (memcpy)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+                              bios.a(main68.o) (memmove)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+                              bios.a(main68.o) (memset)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+                              bios.a(main68.o) (strcat)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+                              bios.a(setup.o) (strchr)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+                              bios.a(main68.o) (strcpy)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+                              bios.a(main68.o) (strlen)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+                              bios.a(main68.o) (strncat)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+                              bios.a(main68.o) (strncmp)
+/usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+                              bios.a(setup.o) (strncpy)
+/usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+                              bios.a(main68.o) (__mulsi3)
+/usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+                              bios.a(cprintf.o) (__udivsi3)
+/usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+                              bios.a(setup.o) (__divsi3)
+/usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+                              bios.a(cprintf.o) (__umodsi3)
+/usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+                              bios.a(setup.o) (__modsi3)
+
+Allocating common symbols
+Common symbol       size              file
+
+cmd_level           0x2               bios.a(main68.o)
+drive_status        0x4               bios.a(diskio.o)
+julian_day          0x4               bios.a(pic202.o)
+debug               0x2               startup.o
+usermode            0x4               bios.a(main68.o)
+drive_ready         0x4               bios.a(wd37c65.o)
+h_m_a               0x4               startup.o
+dm_start            0x4               bios.a(main68.o)
+mem_chain           0x4               startup.o
+nvram_valid         0x1               bios.a(setup.o)
+operation_docb_ptr  0x14              bios.a(fdc8272.o)
+timer_ticks         0x4               bios.a(pic202.o)
+cmd_buffer          0x104             bios.a(main68.o)
+disk_table          0x20              bios.a(wd37c65.o)
+uart_type           0x1               startup.o
+fdc_base_port       0x2               bios.a(wd37c65.o)
+timeout             0x2               bios.a(pic202.o)
+nvram               0x20              startup.o
+memmax              0x4               startup.o
+dm_count            0x4               bios.a(main68.o)
+reset_code          0x4               startup.o
+cache_param         0x4               bios.a(fdc8272.o)
+wd_reg              0x2               bios.a(wd37c65.o)
+drive_status_change
+                    0x4               bios.a(wd37c65.o)
+my_errno            0x2               bios.a(main68.o)
+dm_format           0x4               bios.a(main68.o)
+auto_boot_time      0x4               bios.a(main68.o)
+
+Discarded input sections
+
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_frame   0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_loc     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_pubnames
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_str     0x00000000        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+ .debug_line    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+ .debug_info    0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+ .debug_abbrev  0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+ .debug_aranges
+                0x00000000        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x00000400                . = 0x400
+
+.bss            0x00000400      0xb18
+                0x00000400                __bss_start = .
+ *(.bss)
+ .bss           0x00000400        0x0 startup.o
+ .bss           0x00000400      0x8a8 bios.a(main68.o)
+ .bss           0x00000ca8        0x0 bios.a(serial.o)
+ .bss           0x00000ca8        0x0 bios.a(cprintf.o)
+ .bss           0x00000ca8        0x0 bios.a(pic202.o)
+ .bss           0x00000ca8        0x0 bios.a(ns202.o)
+ .bss           0x00000ca8        0x0 bios.a(bios8.o)
+ .bss           0x00000ca8        0x0 bios.a(string.o)
+ .bss           0x00000ca8        0x0 bios.a(wd37c65.o)
+ .bss           0x00000ca8        0x0 bios.a(setup.o)
+ .bss           0x00000ca8       0x54 bios.a(beetle.o)
+                0x00000cf8                s_trap_no
+                0x00000cf0                s_pc
+                0x00000cec                s_usp
+                0x00000ca8                state
+                0x00000cf6                s_sr
+                0x00000cf4                s_frame
+                0x00000ce8                s_ssp
+ .bss           0x00000cfc       0x13 bios.a(ff.o)
+ *fill*         0x00000d0f        0x1 00
+ .bss           0x00000d10        0x0 bios.a(fmt_dump.o)
+ .bss           0x00000d10        0x0 bios.a(diskio.o)
+ .bss           0x00000d10        0x0 bios.a(uart2.o)
+ .bss           0x00000d10        0x0 bios.a(memtest3.o)
+ .bss           0x00000d10        0x0 bios.a(strtoul.o)
+ .bss           0x00000d10       0x11 bios.a(dsky.o)
+ *fill*         0x00000d21        0x3 00
+ .bss           0x00000d24        0x0 bios.a(rtc.o)
+ .bss           0x00000d24        0x0 bios.a(ds1302.o)
+ .bss           0x00000d24        0x0 bios.a(ppide.o)
+ .bss           0x00000d24        0x0 bios.a(dualide.o)
+ .bss           0x00000d24        0x0 bios.a(malloc.o)
+ .bss           0x00000d24        0x0 bios.a(dualsd.o)
+ .bss           0x00000d24        0x0 bios.a(bioscall.o)
+ .bss           0x00000d24       0x25 bios.a(fdc8272.o)
+ *fill*         0x00000d49        0x3 00
+ .bss           0x00000d4c        0x0 bios.a(floppy.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+ .bss           0x00000d4c        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+ *(COMMON)
+ *fill*         0x00000d4c        0x4 00
+ COMMON         0x00000d50       0x38 startup.o
+                0x00000d50                debug
+                0x00000d54                h_m_a
+                0x00000d58                mem_chain
+                0x00000d5c                uart_type
+                0x00000d60                nvram
+                0x00000d80                memmax
+                0x00000d84                reset_code
+ COMMON         0x00000d88      0x120 bios.a(main68.o)
+                0x00000d88                cmd_level
+                0x00000d8c                usermode
+                0x00000d90                dm_start
+                0x00000d94                cmd_buffer
+                0x00000e98                dm_count
+                0x00000e9c                my_errno
+                0x00000ea0                dm_format
+                0x00000ea4                auto_boot_time
+ COMMON         0x00000ea8        0xa bios.a(pic202.o)
+                0x00000ea8                julian_day
+                0x00000eac                timer_ticks
+                0x00000eb0                timeout
+ *fill*         0x00000eb2        0xe 00
+ COMMON         0x00000ec0       0x38 bios.a(wd37c65.o)
+                0x00000ec0                drive_ready
+                0x00000ed0                disk_table
+                0x00000ef0                fdc_base_port
+                0x00000ef2                wd_reg
+                0x00000ef4                drive_status_change
+ COMMON         0x00000ef8        0x1 bios.a(setup.o)
+                0x00000ef8                nvram_valid
+ COMMON         0x00000ef9        0x4 bios.a(diskio.o)
+                0x00000ef9                drive_status
+ *fill*         0x00000efd        0x3 00
+ COMMON         0x00000f00       0x18 bios.a(fdc8272.o)
+                0x00000f00                operation_docb_ptr
+                0x00000f14                cache_param
+                0x00000f18                __bss_end = .
+                0x00000f18                _end = .
+                0xfff80000                . = 0xfff80000
+
+.text           0xfff80000     0x8ec6
+                0xfff80000                __ROM_start = .
+ *(.text)
+ .text          0xfff80000      0x826 startup.o
+                0xfff80286                crlf
+                0xfff80000                location_zero
+                0xfff802b0                nout
+                0xfff802a4                wout
+                0xfff806de                bswap
+                0xfff80296                adout
+                0xfff8029e                lout
+                0xfff802ca                woutD
+                0xfff806ea                wswap
+                0xfff802e2                data_cache_flush
+                0xfff806f2                _run_us_mode
+                0xfff802e6                _start
+                0xfff8027e                space
+                0xfff802e4                cpu_cache_disable
+                0xfff80726                _memtest
+                0xfff802aa                bout
+                0xfff80474                exit
+                0xfff80462                _exit
+ *fill*         0xfff80826        0x2 00
+ .text          0xfff80828     0x1ac4 bios.a(main68.o)
+                0xfff81ffe                rubout
+                0xfff81f22                do_run_rom_cpm
+                0xfff8198a                load_coff_executable
+                0xfff8088a                is_cmd_head
+                0xfff81248                load_elf_executable
+                0xfff8192c                do_execute
+                0xfff81e64                handle_any_command
+                0xfff80fc0                do_cd
+                0xfff80cda                handle_cmd_builtin
+                0xfff80b20                readline
+                0xfff808e6                execute_cmd
+                0xfff80a30                do_today
+                0xfff81bba                load_m68k_executable
+                0xfff81ef0                do_set_supv
+                0xfff81eb4                do_set_mode
+                0xfff81cc0                handle_cmd_executable
+                0xfff80e02                do_ls
+                0xfff810f8                load_flat_executable
+                0xfff80ac4                do_panel
+                0xfff82130                main68
+                0xfff81192                do_dump
+                0xfff80984                help
+                0xfff809f6                f_perror
+                0xfff81f08                do_set_user
+                0xfff80c24                extend_filename
+                0xfff80fe2                do_writemem
+                0xfff80b9c                load_command_file
+                0xfff82028                getline
+                0xfff81218                run_program
+                0xfff80882                do_remark
+ .text          0xfff822ec       0xc8 bios.a(serial.o)
+                0xfff822ec                sio_init
+                0xfff8233e                sio_get
+                0xfff82364                bios_siotst
+                0xfff82350                bios_sioget
+                0xfff82376                put_string
+                0xfff82386                bios_siostr
+                0xfff82320                bios_sioput
+                0xfff82328                sio_put
+                0xfff8231a                _con_out
+ .text          0xfff823b4      0x2ce bios.a(cprintf.o)
+                0xfff823ee                cprintf
+                0xfff823b4                putch
+ *fill*         0xfff82682        0x2 00
+ .text          0xfff82684       0xa6 bios.a(pic202.o)
+                0xfff826d8                usec_delay
+                0xfff826f8                usec16
+                0xfff82704                usec10
+                0xfff826f0                usec20
+                0xfff82706                usec09
+                0xfff82700                usec12
+                0xfff826d0                c_usec_delay
+                0xfff826c6                spurious_return
+                0xfff82684                interrupt_3_timer
+                0xfff826c8                end_of_interrupt
+                0xfff82708                bios_daytime
+ *fill*         0xfff8272a        0x2 00
+ .text          0xfff8272c       0xea bios.a(ns202.o)
+                0xfff82742                icu_outpw
+                0xfff8275a                ns202_init2
+                0xfff8272c                icu_inpw
+ *fill*         0xfff82816        0x2 00
+ .text          0xfff82818      0x16e bios.a(bios8.o)
+                0xfff82884                bios_trap_entry
+                0xfff82840                bios_error_return
+                0xfff82818                bios_good_return
+ *fill*         0xfff82986        0x2 00
+ .text          0xfff82988      0x102 bios.a(string.o)
+                0xfff82988                my_strcasecmp
+                0xfff82a04                my_strncasecmp
+ *fill*         0xfff82a8a        0x2 00
+ .text          0xfff82a8c      0x176 bios.a(wd37c65.o)
+                0xfff82a8c                wd_set_ldor
+                0xfff82af0                wd_set_ldcr
+                0xfff82ba4                wd_select
+                0xfff82b5a                wait_for
+                0xfff82abc                wd_clear_ldor
+                0xfff82b48                floppy_timeout
+                0xfff82b1e                set_PCAT_mode
+ *fill*         0xfff82c02        0x2 00
+ .text          0xfff82c04     0x174e bios.a(setup.o)
+                0xfff83260                probe_IDE_disk
+                0xfff82e3e                long_time
+                0xfff837fa                set_autoboot
+                0xfff83ede                set_battery
+                0xfff834fa                configure
+                0xfff83c4a                Date
+                0xfff83866                set_serial
+                0xfff83114                configure_floppy
+                0xfff8340c                nvram_save
+                0xfff8379a                set_boot_order
+                0xfff82c04                idow
+                0xfff82d24                calendar_date
+                0xfff840a8                set_disk_boards
+                0xfff84236                setup
+                0xfff82e9c                daytime_c
+                0xfff839a0                set_dide_floppy
+                0xfff83a90                Time
+                0xfff8348a                get_nvram
+ *fill*         0xfff84352        0x2 00
+ .text          0xfff84354        0x0 bios.a(beetle.o)
+ .text          0xfff84354     0x14e0 bios.a(ff.o)
+                0xfff84a80                get_fat
+                0xfff8511a                f_getcwd
+                0xfff85698                f_chdir
+                0xfff84592                f_closedir
+                0xfff8452c                f_chdrive
+                0xfff845b0                f_close
+                0xfff84d0e                f_read
+                0xfff8509c                f_readdir
+                0xfff84a0a                f_mount
+                0xfff855fa                f_opendir
+                0xfff84bc6                f_lseek
+                0xfff85584                f_stat
+                0xfff84354                clust2sect
+                0xfff85748                f_open
+ .text          0xfff85834      0x316 bios.a(fmt_dump.o)
+                0xfff858f2                print_state
+                0xfff8599e                fmt_dump
+                0xfff8597c                mid_space
+                0xfff85834                print_reg_state
+ *fill*         0xfff85b4a        0x2 00
+ .text          0xfff85b4c      0x2c4 bios.a(diskio.o)
+                0xfff85cf0                disk_initialize
+                0xfff85b4c                disk_status
+                0xfff85b78                disk_ioctl
+                0xfff85d5a                disk_write
+                0xfff85c3a                disk_read
+ .text          0xfff85e10       0x94 bios.a(uart2.o)
+                0xfff85e10                _uart_find
+ .text          0xfff85ea4      0x616 bios.a(memtest3.o)
+                0xfff85ea6                _memtest0
+                0xfff85f04                DRAM_tests
+                0xfff85eb4                _memtest3
+ *fill*         0xfff864ba        0x2 00
+ .text          0xfff864bc      0x1e0 bios.a(strtoul.o)
+                0xfff86500                strtoul
+                0xfff86688                atoi
+ .text          0xfff8669c      0xd82 bios.a(dsky.o)
+                0xfff86d7c                dsky_menu
+                0xfff8685e                dsky_present
+                0xfff869ce                dsky_bios
+                0xfff86cc2                dsky_start
+                0xfff8686e                dsky_text
+ *fill*         0xfff8741e        0x2 00
+ .text          0xfff87420      0x2a4 bios.a(rtc.o)
+                0xfff874f6                get_rtc_date
+                0xfff87420                julian_date
+                0xfff875d4                get_rtc_time
+ .text          0xfff876c4       0xcc bios.a(ds1302.o)
+                0xfff876fe                rtc_set_loc
+                0xfff876c4                rtc_get_loc
+ .text          0xfff87790      0x348 bios.a(ppide.o)
+                0xfff877de                ppide_read
+                0xfff878b0                ppide_reset
+                0xfff87874                ppide_write
+                0xfff87790                ppide_info
+ .text          0xfff87ad8      0x264 bios.a(dualide.o)
+                0xfff87bc6                dide_read
+                0xfff87c44                dide_write
+                0xfff87ad8                dide_reset
+                0xfff87ce8                bios_disk
+                0xfff87c06                dide_verify
+                0xfff87b66                dide_info
+ .text          0xfff87d3c       0x36 bios.a(malloc.o)
+                0xfff87d3c                my_malloc
+ *fill*         0xfff87d72        0x2 00
+ .text          0xfff87d74      0x38c bios.a(dualsd.o)
+                0xfff87e02                dsd_info
+                0xfff87d74                dsd_reset
+                0xfff87eb2                dsd_write
+                0xfff87e74                dsd_verify
+                0xfff87e34                dsd_read
+ .text          0xfff88100       0x34 bios.a(bioscall.o)
+                0xfff88100                bios_call
+ .text          0xfff88134      0x718 bios.a(fdc8272.o)
+                0xfff88384                fdcint
+                0xfff882b6                input_result_from_fdc
+                0xfff881e6                fdc_info
+                0xfff88286                input_byte_from_fdc
+                0xfff8820a                operation_clean_up
+                0xfff8847e                output_command_to_fdc
+                0xfff88252                fdc_ready_for_result
+                0xfff88180                output_controls_to_dma
+                0xfff886e6                fdc_recalibrate
+                0xfff88188                copy_int_result
+                0xfff88134                initialize_drivers
+                0xfff88328                fdc_ready_for_command
+                0xfff88358                output_byte_to_fdc
+                0xfff8867a                fdc_specify
+                0xfff8878e                fdc_seek
+                0xfff884e2                execute_docb
+ .text          0xfff8884c       0x62 bios.a(floppy.o)
+                0xfff88878                floppy_interrupt_1
+                0xfff8884c                fdc_parameters
+                0xfff8889e                floppy_read
+                0xfff8886c                enable
+                0xfff88872                disable
+                0xfff888a2                floppy_verify
+                0xfff888a6                floppy_write
+                0xfff8888c                floppy_reset
+                0xfff88890                floppy_info
+                0xfff888aa                floppy_format
+ *fill*         0xfff888ae        0x2 00
+ .text          0xfff888b0       0x78 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+                0xfff888b0                memcmp
+ .text          0xfff88928       0x84 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+                0xfff88928                memcpy
+ .text          0xfff889ac       0xae /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+                0xfff889ac                memmove
+ *fill*         0xfff88a5a        0x2 00
+ .text          0xfff88a5c       0x8a /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+                0xfff88a5c                memset
+ *fill*         0xfff88ae6        0x2 00
+ .text          0xfff88ae8       0x50 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+                0xfff88ae8                strcat
+ .text          0xfff88b38       0x9e /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+                0xfff88b38                strchr
+ *fill*         0xfff88bd6        0x2 00
+ .text          0xfff88bd8       0x20 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+                0xfff88bd8                strcpy
+ .text          0xfff88bf8       0x1a /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+                0xfff88bf8                strlen
+ *fill*         0xfff88c12        0x2 00
+ .text          0xfff88c14       0x70 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+                0xfff88c14                strncat
+ .text          0xfff88c84       0x98 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+                0xfff88c84                strncmp
+ .text          0xfff88d1c       0x9c /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+                0xfff88d1c                strncpy
+ .text          0xfff88db8       0x22 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+                0xfff88db8                __mulsi3
+ *fill*         0xfff88dda        0x2 00
+ .text          0xfff88ddc       0x5c /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+                0xfff88ddc                __udivsi3
+ .text          0xfff88e38       0x2e /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+                0xfff88e38                __divsi3
+ *fill*         0xfff88e66        0x2 00
+ .text          0xfff88e68       0x2e /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+                0xfff88e68                __umodsi3
+ *fill*         0xfff88e96        0x2 00
+ .text          0xfff88e98       0x2e /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+                0xfff88e98                __modsi3
+
+.rodata         0xfff88ec8      0x93a
+ *(.rodata)
+ .rodata        0xfff88ec8      0x508 bios.a(main68.o)
+                0xfff8935e                coff_header_bytes
+                0xfff89364                m68k_header_bytes
+                0xfff891f6                cmd_table
+                0xfff88ec8                msg_welcome
+                0xfff89360                elf_header_bytes
+                0xfff88f08                msg_GNU_license
+ .rodata        0xfff893d0       0x11 bios.a(cprintf.o)
+                0xfff893d0                nstring
+ *fill*         0xfff893e1        0x3 00
+ .rodata        0xfff893e4      0x218 bios.a(setup.o)
+                0xfff89538                ppide_ops
+                0xfff89520                floppy_ops
+                0xfff89580                dow
+                0xfff89550                dide_ops
+                0xfff894e4                nvram0
+                0xfff893e4                table7
+                0xfff89568                dualsd_ops
+                0xfff89504                uart
+ .rodata        0xfff895fc       0x90 bios.a(ff.o)
+ .rodata        0xfff8968c        0xa bios.a(fmt_dump.o)
+ *fill*         0xfff89696        0x2 00
+ .rodata        0xfff89698       0xc4 bios.a(dsky.o)
+                0xfff89698                dsky_signature
+ .rodata        0xfff8975c       0xa6 bios.a(fdc8272.o)
+                0xfff89786                HD144
+                0xfff89778                DD720
+                0xfff8976a                HD1200
+                0xfff89794                HD128
+                0xfff8975c                DD360
+
+.rodata.str1.1  0xfff89802     0x1424
+ .rodata.str1.1
+                0xfff89802      0xc9d bios.a(main68.o)
+                                0xcbb (size before relaxing)
+ .rodata.str1.1
+                0xfff8a49f      0x5ae bios.a(setup.o)
+                                0x5b5 (size before relaxing)
+ .rodata.str1.1
+                0xfff8aa4d       0x11 bios.a(ff.o)
+                                 0x17 (size before relaxing)
+ .rodata.str1.1
+                0xfff8aa5e       0x59 bios.a(fmt_dump.o)
+                                 0x68 (size before relaxing)
+ .rodata.str1.1
+                0xfff8aab7      0x16f bios.a(dsky.o)
+                                0x18e (size before relaxing)
+
+.data           0xfff8ac28        0x0
+ *(.data)
+ .data          0xfff8ac28        0x0 startup.o
+ .data          0xfff8ac28        0x0 bios.a(main68.o)
+ .data          0xfff8ac28        0x0 bios.a(serial.o)
+ .data          0xfff8ac28        0x0 bios.a(cprintf.o)
+ .data          0xfff8ac28        0x0 bios.a(pic202.o)
+ .data          0xfff8ac28        0x0 bios.a(ns202.o)
+ .data          0xfff8ac28        0x0 bios.a(bios8.o)
+ .data          0xfff8ac28        0x0 bios.a(string.o)
+ .data          0xfff8ac28        0x0 bios.a(wd37c65.o)
+ .data          0xfff8ac28        0x0 bios.a(setup.o)
+ .data          0xfff8ac28        0x0 bios.a(beetle.o)
+ .data          0xfff8ac28        0x0 bios.a(ff.o)
+ .data          0xfff8ac28        0x0 bios.a(fmt_dump.o)
+ .data          0xfff8ac28        0x0 bios.a(diskio.o)
+ .data          0xfff8ac28        0x0 bios.a(uart2.o)
+ .data          0xfff8ac28        0x0 bios.a(memtest3.o)
+ .data          0xfff8ac28        0x0 bios.a(strtoul.o)
+ .data          0xfff8ac28        0x0 bios.a(dsky.o)
+ .data          0xfff8ac28        0x0 bios.a(rtc.o)
+ .data          0xfff8ac28        0x0 bios.a(ds1302.o)
+ .data          0xfff8ac28        0x0 bios.a(ppide.o)
+ .data          0xfff8ac28        0x0 bios.a(dualide.o)
+ .data          0xfff8ac28        0x0 bios.a(malloc.o)
+ .data          0xfff8ac28        0x0 bios.a(dualsd.o)
+ .data          0xfff8ac28        0x0 bios.a(bioscall.o)
+ .data          0xfff8ac28        0x0 bios.a(fdc8272.o)
+ .data          0xfff8ac28        0x0 bios.a(floppy.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_mulsi3.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_udivsi3.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_divsi3.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_umodsi3.o)
+ .data          0xfff8ac28        0x0 /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a(_modsi3.o)
+                0xfff8ac28                __ROM_end = .
+LOAD startup.o
+LOAD bios.a
+LOAD /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a
+LOAD /usr/cross/m68k-elf/lib/gcc/m68k-elf/4.1.1/m68000/libgcc.a
+OUTPUT(mini10.3.elf elf32-m68k)
+
+.comment        0x00000000      0x1c2
+ .comment       0x00000000       0x12 bios.a(main68.o)
+ .comment       0x00000012       0x12 bios.a(cprintf.o)
+ .comment       0x00000024       0x12 bios.a(ns202.o)
+ .comment       0x00000036       0x12 bios.a(string.o)
+ .comment       0x00000048       0x12 bios.a(wd37c65.o)
+ .comment       0x0000005a       0x12 bios.a(setup.o)
+ .comment       0x0000006c       0x12 bios.a(ff.o)
+ .comment       0x0000007e       0x12 bios.a(fmt_dump.o)
+ .comment       0x00000090       0x12 bios.a(diskio.o)
+ .comment       0x000000a2       0x12 bios.a(strtoul.o)
+ .comment       0x000000b4       0x12 bios.a(dsky.o)
+ .comment       0x000000c6       0x12 bios.a(rtc.o)
+ .comment       0x000000d8       0x12 bios.a(malloc.o)
+ .comment       0x000000ea       0x12 bios.a(fdc8272.o)
+ .comment       0x000000fc       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcmp.o)
+ .comment       0x0000010e       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memcpy.o)
+ .comment       0x00000120       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memmove.o)
+ .comment       0x00000132       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(memset.o)
+ .comment       0x00000144       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcat.o)
+ .comment       0x00000156       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strchr.o)
+ .comment       0x00000168       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strcpy.o)
+ .comment       0x0000017a       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strlen.o)
+ .comment       0x0000018c       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncat.o)
+ .comment       0x0000019e       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncmp.o)
+ .comment       0x000001b0       0x12 /usr/cross/m68k-elf/m68k-elf/lib/m68000/libc.a(strncpy.o)
+
+.debug_abbrev
+
+.debug_info
+
+.debug_line
+
+.debug_frame
+
+.debug_loc
+
+.debug_pubnames
+
+.debug_aranges
+
+.debug_str

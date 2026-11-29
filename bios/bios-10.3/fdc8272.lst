@@ -1,0 +1,1109 @@
+68K GAS  fdc8272.s 			page 1
+
+
+   1               	#NO_APP
+   2               		.file	"fdc8272.c"
+   3               		.text
+   4               		.align	2
+   5               		.globl	initialize_drivers
+   6               		.type	initialize_drivers, @function
+   7               	initialize_drivers:
+   8 0000 4E56 0000 		link.w %fp,#0
+   9 0004 7000      		moveq #0,%d0
+  10               	.L2:
+  11 0006 41F9 0000 		lea drive_ready,%a0
+  11      0000 
+  12 000c 4230 0800 		clr.b (%a0,%d0.l)
+  13 0010 41F9 0000 		lea drive_status_change,%a0
+  13      0000 
+  14 0016 4230 0800 		clr.b (%a0,%d0.l)
+  15 001a 41F9 0000 		lea operation_in_progress,%a0
+  15      0000 
+  16 0020 4230 0800 		clr.b (%a0,%d0.l)
+  17 0024 41F9 0000 		lea operation_complete,%a0
+  17      0000 
+  18 002a 4230 0800 		clr.b (%a0,%d0.l)
+  19 002e 5280      		addq.l #1,%d0
+  20 0030 7204      		moveq #4,%d1
+  21 0032 B280      		cmp.l %d0,%d1
+  22 0034 66D0      		jbne .L2
+  23 0036 4239 0000 		clr.b operation_in_progress+4
+  23      0000 
+  24 003c 4239 0000 		clr.b operation_complete+4
+  24      0000 
+  25 0042 4239 0000 		clr.b global_drive_no
+  25      0000 
+  26 0048 4E5E      		unlk %fp
+  27 004a 4E75      		rts
+  28               		.size	initialize_drivers, .-initialize_drivers
+  29               		.align	2
+  30               		.globl	output_controls_to_dma
+  31               		.type	output_controls_to_dma, @function
+  32               	output_controls_to_dma:
+  33 004c 4E56 0000 		link.w %fp,#0
+  34 0050 4E5E      		unlk %fp
+  35 0052 4E75      		rts
+  36               		.size	output_controls_to_dma, .-output_controls_to_dma
+  37               		.align	2
+  38               		.globl	copy_int_result
+  39               		.type	copy_int_result, @function
+  40               	copy_int_result:
+  41 0054 4E56 0000 		link.w %fp,#0
+  42 0058 2F0A      		move.l %a2,-(%sp)
+  43 005a 7200      		moveq #0,%d1
+  44 005c 122E 000B 		move.b 11(%fp),%d1
+  45 0060 41F9 0000 		lea operation_in_progress,%a0
+  45      0000 
+  46 0066 4A30 1800 		tst.b (%a0,%d1.l)
+  47 006a 6740      		jbeq .L14
+  48 006c 2001      		move.l %d1,%d0
+  49 006e D081      		add.l %d1,%d0
+68K GAS  fdc8272.s 			page 2
+
+
+  50 0070 D080      		add.l %d0,%d0
+  51 0072 41F9 0000 		lea operation_docb_ptr,%a0
+  51      0000 
+  52 0078 2470 0800 		move.l (%a0,%d0.l),%a2
+  53 007c 43EA 0010 		lea (16,%a2),%a1
+  54 0080 41F9 0000 		lea interrupt_docb+16,%a0
+  54      0000 
+  55               	.L12:
+  56 0086 12D8      		move.b (%a0)+,(%a1)+
+  57 0088 B1FC 0000 		cmp.l #interrupt_docb+23,%a0
+  57      0000 
+  58 008e 66F6      		jbne .L12
+  59 0090 157C 0001 		move.b #1,23(%a2)
+  59      0017 
+  60 0096 41F9 0000 		lea operation_in_progress,%a0
+  60      0000 
+  61 009c 4230 1800 		clr.b (%a0,%d1.l)
+  62 00a0 41F9 0000 		lea operation_complete,%a0
+  62      0000 
+  63 00a6 11BC 0001 		move.b #1,(%a0,%d1.l)
+  63      1800 
+  64               	.L14:
+  65 00ac 245F      		move.l (%sp)+,%a2
+  66 00ae 4E5E      		unlk %fp
+  67 00b0 4E75      		rts
+  68               		.size	copy_int_result, .-copy_int_result
+  69               		.align	2
+  70               		.globl	fdc_info
+  71               		.type	fdc_info, @function
+  72               	fdc_info:
+  73 00b2 4E56 0000 		link.w %fp,#0
+  74 00b6 102E 0013 		move.b 19(%fp),%d0
+  75 00ba E588      		lsl.l #2,%d0
+  76 00bc 0280 0000 		and.l #1020,%d0
+  76      03FC 
+  77 00c2 41F9 0000 		lea disk_table,%a0
+  77      0000 
+  78 00c8 4AB0 0800 		tst.l (%a0,%d0.l)
+  79 00cc 57C0      		seq %d0
+  80 00ce 4880      		ext.w %d0
+  81 00d0 48C0      		ext.l %d0
+  82 00d2 4E5E      		unlk %fp
+  83 00d4 4E75      		rts
+  84               		.size	fdc_info, .-fdc_info
+  85               		.align	2
+  86               		.globl	operation_clean_up
+  87               		.type	operation_clean_up, @function
+  88               	operation_clean_up:
+  89 00d6 4E56 0000 		link.w %fp,#0
+  90 00da 2F03      		move.l %d3,-(%sp)
+  91 00dc 2F02      		move.l %d2,-(%sp)
+  92 00de 7400      		moveq #0,%d2
+  93 00e0 142E 000B 		move.b 11(%fp),%d2
+  94 00e4 7600      		moveq #0,%d3
+  95 00e6 162E 000F 		move.b 15(%fp),%d3
+  96 00ea 4EB9 0000 		jbsr disable
+  96      0000 
+68K GAS  fdc8272.s 			page 3
+
+
+  97 00f0 41F9 0000 		lea operation_in_progress,%a0
+  97      0000 
+  98 00f6 4230 2800 		clr.b (%a0,%d2.l)
+  99 00fa 41F9 0000 		lea overlap_operation,%a0
+  99      0000 
+ 100 0100 4A30 3800 		tst.b (%a0,%d3.l)
+ 101 0104 6606      		jbne .L23
+ 102 0106 4239 0000 		clr.b global_drive_no
+ 102      0000 
+ 103               	.L23:
+ 104 010c 4EB9 0000 		jbsr enable
+ 104      0000 
+ 105 0112 242E FFF8 		move.l -8(%fp),%d2
+ 106 0116 262E FFFC 		move.l -4(%fp),%d3
+ 107 011a 4E5E      		unlk %fp
+ 108 011c 4E75      		rts
+ 109               		.size	operation_clean_up, .-operation_clean_up
+ 110               		.align	2
+ 111               		.globl	fdc_ready_for_result
+ 112               		.type	fdc_ready_for_result, @function
+ 113               	fdc_ready_for_result:
+ 114 011e 4E56 0000 		link.w %fp,#0
+ 115 0122 4EB9 0000 		jbsr usec12
+ 115      0000 
+ 116 0128 7000      		moveq #0,%d0
+ 117 012a 3039 0000 		move.w fdc_base_port,%d0
+ 117      0000 
+ 118 0130 2040      		move.l %d0,%a0
+ 119 0132 1228 8000 		move.b -32768(%a0),%d1
+ 120 0136 7000      		moveq #0,%d0
+ 121 0138 1001      		move.b %d1,%d0
+ 122 013a 0800 0004 		btst #4,%d0
+ 123 013e 6604      		jbne .L32
+ 124 0140 7003      		moveq #3,%d0
+ 125 0142 600A      		jbra .L29
+ 126               	.L32:
+ 127 0144 4A01      		tst.b %d1
+ 128 0146 6CFC      		jbge .L32
+ 129 0148 EC88      		lsr.l #6,%d0
+ 130 014a 7201      		moveq #1,%d1
+ 131 014c C081      		and.l %d1,%d0
+ 132               	.L29:
+ 133 014e 4E5E      		unlk %fp
+ 134 0150 4E75      		rts
+ 135               		.size	fdc_ready_for_result, .-fdc_ready_for_result
+ 136               		.align	2
+ 137               		.globl	input_byte_from_fdc
+ 138               		.type	input_byte_from_fdc, @function
+ 139               	input_byte_from_fdc:
+ 140 0152 4E56 0000 		link.w %fp,#0
+ 141 0156 61C6      		jbsr fdc_ready_for_result
+ 142 0158 4A00      		tst.b %d0
+ 143 015a 6604      		jbne .L36
+ 144 015c 7000      		moveq #0,%d0
+ 145 015e 601E      		jbra .L38
+ 146               	.L36:
+ 147 0160 0C00 0003 		cmp.b #3,%d0
+68K GAS  fdc8272.s 			page 4
+
+
+ 148 0164 6604      		jbne .L39
+ 149 0166 7003      		moveq #3,%d0
+ 150 0168 6014      		jbra .L38
+ 151               	.L39:
+ 152 016a 7000      		moveq #0,%d0
+ 153 016c 3039 0000 		move.w fdc_base_port,%d0
+ 153      0000 
+ 154 0172 206E 0008 		move.l 8(%fp),%a0
+ 155 0176 2240      		move.l %d0,%a1
+ 156 0178 10A9 8001 		move.b -32767(%a1),(%a0)
+ 157 017c 7001      		moveq #1,%d0
+ 158               	.L38:
+ 159 017e 4E5E      		unlk %fp
+ 160 0180 4E75      		rts
+ 161               		.size	input_byte_from_fdc, .-input_byte_from_fdc
+ 162               		.align	2
+ 163               		.globl	input_result_from_fdc
+ 164               		.type	input_result_from_fdc, @function
+ 165               	input_result_from_fdc:
+ 166 0182 4E56 FFFC 		link.w %fp,#-4
+ 167 0186 2F0A      		move.l %a2,-(%sp)
+ 168 0188 2F02      		move.l %d2,-(%sp)
+ 169 018a 4EB9 0000 		jbsr disable
+ 169      0000 
+ 170 0190 347C 0010 		move.w #16,%a2
+ 171 0194 D5EE 0008 		add.l 8(%fp),%a2
+ 172 0198 4202      		clr.b %d2
+ 173               	.L43:
+ 174 019a 486E FFFF 		pea -1(%fp)
+ 175 019e 61B2      		jbsr input_byte_from_fdc
+ 176 01a0 588F      		addq.l #4,%sp
+ 177 01a2 4A00      		tst.b %d0
+ 178 01a4 660A      		jbne .L44
+ 179 01a6 4EB9 0000 		jbsr enable
+ 179      0000 
+ 180 01ac 7000      		moveq #0,%d0
+ 181 01ae 6038      		jbra .L46
+ 182               	.L44:
+ 183 01b0 0C00 0003 		cmp.b #3,%d0
+ 184 01b4 660A      		jbne .L47
+ 185 01b6 4EB9 0000 		jbsr enable
+ 185      0000 
+ 186 01bc 7001      		moveq #1,%d0
+ 187 01be 6028      		jbra .L46
+ 188               	.L47:
+ 189 01c0 14EE FFFF 		move.b -1(%fp),(%a2)+
+ 190 01c4 5202      		addq.b #1,%d2
+ 191 01c6 0C02 0008 		cmp.b #8,%d2
+ 192 01ca 66CE      		jbne .L43
+ 193 01cc 4EB9 0000 		jbsr enable
+ 193      0000 
+ 194 01d2 7000      		moveq #0,%d0
+ 195 01d4 3039 0000 		move.w fdc_base_port,%d0
+ 195      0000 
+ 196 01da 2040      		move.l %d0,%a0
+ 197 01dc 1028 8000 		move.b -32768(%a0),%d0
+ 198 01e0 E888      		lsr.l #4,%d0
+68K GAS  fdc8272.s 			page 5
+
+
+ 199 01e2 4680      		not.l %d0
+ 200 01e4 7201      		moveq #1,%d1
+ 201 01e6 C081      		and.l %d1,%d0
+ 202               	.L46:
+ 203 01e8 242E FFF4 		move.l -12(%fp),%d2
+ 204 01ec 246E FFF8 		move.l -8(%fp),%a2
+ 205 01f0 4E5E      		unlk %fp
+ 206 01f2 4E75      		rts
+ 207               		.size	input_result_from_fdc, .-input_result_from_fdc
+ 208               		.align	2
+ 209               		.globl	fdc_ready_for_command
+ 210               		.type	fdc_ready_for_command, @function
+ 211               	fdc_ready_for_command:
+ 212 01f4 4E56 0000 		link.w %fp,#0
+ 213 01f8 4EB9 0000 		jbsr usec12
+ 213      0000 
+ 214 01fe 7000      		moveq #0,%d0
+ 215 0200 3039 0000 		move.w fdc_base_port,%d0
+ 215      0000 
+ 216 0206 2040      		move.l %d0,%a0
+ 217 0208 1028 8000 		move.b -32768(%a0),%d0
+ 218               	.L54:
+ 219 020c 4A00      		tst.b %d0
+ 220 020e 6CFC      		jbge .L54
+ 221 0210 0280 0000 		and.l #255,%d0
+ 221      00FF 
+ 222 0216 EC88      		lsr.l #6,%d0
+ 223 0218 0A40 0001 		eor.w #1,%d0
+ 224 021c 7201      		moveq #1,%d1
+ 225 021e C081      		and.l %d1,%d0
+ 226 0220 4E5E      		unlk %fp
+ 227 0222 4E75      		rts
+ 228               		.size	fdc_ready_for_command, .-fdc_ready_for_command
+ 229               		.align	2
+ 230               		.globl	output_byte_to_fdc
+ 231               		.type	output_byte_to_fdc, @function
+ 232               	output_byte_to_fdc:
+ 233 0224 4E56 0000 		link.w %fp,#0
+ 234 0228 2F02      		move.l %d2,-(%sp)
+ 235 022a 242E 0008 		move.l 8(%fp),%d2
+ 236 022e 61C4      		jbsr fdc_ready_for_command
+ 237 0230 4A00      		tst.b %d0
+ 238 0232 6604      		jbne .L60
+ 239 0234 7000      		moveq #0,%d0
+ 240 0236 6010      		jbra .L62
+ 241               	.L60:
+ 242 0238 7000      		moveq #0,%d0
+ 243 023a 3039 0000 		move.w fdc_base_port,%d0
+ 243      0000 
+ 244 0240 2040      		move.l %d0,%a0
+ 245 0242 1142 8001 		move.b %d2,-32767(%a0)
+ 246 0246 7001      		moveq #1,%d0
+ 247               	.L62:
+ 248 0248 242E FFFC 		move.l -4(%fp),%d2
+ 249 024c 4E5E      		unlk %fp
+ 250 024e 4E75      		rts
+ 251               		.size	output_byte_to_fdc, .-output_byte_to_fdc
+68K GAS  fdc8272.s 			page 6
+
+
+ 252               		.align	2
+ 253               		.globl	fdcint
+ 254               		.type	fdcint, @function
+ 255               	fdcint:
+ 256 0250 4E56 0000 		link.w %fp,#0
+ 257 0254 2F0A      		move.l %a2,-(%sp)
+ 258 0256 2F02      		move.l %d2,-(%sp)
+ 259 0258 7000      		moveq #0,%d0
+ 260 025a 3039 0000 		move.w fdc_base_port,%d0
+ 260      0000 
+ 261 0260 2040      		move.l %d0,%a0
+ 262 0262 0828 0004 		btst #4,-32768(%a0)
+ 262      8000 
+ 263 0268 6758      		jbeq .L87
+ 264 026a 1039 0000 		move.b global_drive_no,%d0
+ 264      0000 
+ 265 0270 6700 00CC 		jbeq .L79
+ 266 0274 0280 0000 		and.l #255,%d0
+ 266      00FF 
+ 267 027a D080      		add.l %d0,%d0
+ 268 027c 2040      		move.l %d0,%a0
+ 269 027e D1C0      		add.l %d0,%a0
+ 270 0280 D1FC 0000 		add.l #operation_docb_ptr-4,%a0
+ 270      0000 
+ 271 0286 2450      		move.l (%a0),%a2
+ 272 0288 2F0A      		move.l %a2,-(%sp)
+ 273 028a 6100 FEF6 		jbsr input_result_from_fdc
+ 274 028e 588F      		addq.l #4,%sp
+ 275 0290 4A00      		tst.b %d0
+ 276 0292 56C0      		sne %d0
+ 277 0294 4400      		neg.b %d0
+ 278 0296 1540 0017 		move.b %d0,23(%a2)
+ 279 029a 7000      		moveq #0,%d0
+ 280 029c 1039 0000 		move.b global_drive_no,%d0
+ 280      0000 
+ 281 02a2 5380      		subq.l #1,%d0
+ 282 02a4 41F9 0000 		lea operation_in_progress,%a0
+ 282      0000 
+ 283 02aa 4230 0800 		clr.b (%a0,%d0.l)
+ 284 02ae 41F9 0000 		lea operation_complete,%a0
+ 284      0000 
+ 285 02b4 11BC 0001 		move.b #1,(%a0,%d0.l)
+ 285      0800 
+ 286 02ba 4239 0000 		clr.b global_drive_no
+ 286      0000 
+ 287 02c0 607C      		jbra .L79
+ 288               	.L87:
+ 289 02c2 4878 0008 		pea 8.w
+ 290 02c6 6100 FF5C 		jbsr output_byte_to_fdc
+ 291 02ca 588F      		addq.l #4,%sp
+ 292 02cc 4A00      		tst.b %d0
+ 293 02ce 676E      		jbeq .L79
+ 294 02d0 4879 0000 		pea interrupt_docb
+ 294      0000 
+ 295 02d6 6100 FEAA 		jbsr input_result_from_fdc
+ 296 02da 588F      		addq.l #4,%sp
+ 297 02dc 4A00      		tst.b %d0
+68K GAS  fdc8272.s 			page 7
+
+
+ 298 02de 675E      		jbeq .L79
+ 299 02e0 1439 0000 		move.b interrupt_docb+16,%d2
+ 299      0000 
+ 300 02e6 703F      		moveq #63,%d0
+ 301 02e8 4600      		not.b %d0
+ 302 02ea C082      		and.l %d2,%d0
+ 303 02ec EC80      		asr.l #6,%d0
+ 304 02ee 7202      		moveq #2,%d1
+ 305 02f0 B280      		cmp.l %d0,%d1
+ 306 02f2 674A      		jbeq .L79
+ 307 02f4 6C0A      		jbge .L85
+ 308 02f6 123C 0003 		move.b #3,%d1
+ 309 02fa B280      		cmp.l %d0,%d1
+ 310 02fc 66C4      		jbne .L87
+ 311 02fe 600E      		jbra .L75
+ 312               	.L85:
+ 313 0300 7003      		moveq #3,%d0
+ 314 0302 C082      		and.l %d2,%d0
+ 315 0304 2F00      		move.l %d0,-(%sp)
+ 316 0306 6100 FD4C 		jbsr copy_int_result
+ 317 030a 588F      		addq.l #4,%sp
+ 318 030c 60B4      		jbra .L87
+ 319               	.L75:
+ 320 030e 7203      		moveq #3,%d1
+ 321 0310 C481      		and.l %d1,%d2
+ 322 0312 2F02      		move.l %d2,-(%sp)
+ 323 0314 6100 FD3E 		jbsr copy_int_result
+ 324 0318 41F9 0000 		lea drive_status_change,%a0
+ 324      0000 
+ 325 031e 11BC 0001 		move.b #1,(%a0,%d2.l)
+ 325      2800 
+ 326 0324 588F      		addq.l #4,%sp
+ 327 0326 0839 0003 		btst #3,interrupt_docb+16
+ 327      0000 0000 
+ 328 032e 56C0      		sne %d0
+ 329 0330 41F9 0000 		lea drive_ready,%a0
+ 329      0000 
+ 330 0336 5200      		addq.b #1,%d0
+ 331 0338 1180 2800 		move.b %d0,(%a0,%d2.l)
+ 332 033c 6084      		jbra .L87
+ 333               	.L67:
+ 334               	.L79:
+ 335 033e 242E FFF8 		move.l -8(%fp),%d2
+ 336 0342 246E FFFC 		move.l -4(%fp),%a2
+ 337 0346 4E5E      		unlk %fp
+ 338 0348 4E75      		rts
+ 339               		.size	fdcint, .-fdcint
+ 340               		.align	2
+ 341               		.globl	output_command_to_fdc
+ 342               		.type	output_command_to_fdc, @function
+ 343               	output_command_to_fdc:
+ 344 034a 4E56 0000 		link.w %fp,#0
+ 345 034e 48E7 3020 		movm.l #0x3020,-(%sp)
+ 346 0352 246E 0008 		move.l 8(%fp),%a2
+ 347 0356 4EB9 0000 		jbsr disable
+ 347      0000 
+ 348 035c 7400      		moveq #0,%d2
+68K GAS  fdc8272.s 			page 8
+
+
+ 349 035e 6026      		jbra .L89
+ 350               	.L90:
+ 351 0360 7000      		moveq #0,%d0
+ 352 0362 1001      		move.b %d1,%d0
+ 353 0364 1032 0806 		move.b 6(%a2,%d0.l),%d0
+ 354 0368 0280 0000 		and.l #255,%d0
+ 354      00FF 
+ 355 036e 2F00      		move.l %d0,-(%sp)
+ 356 0370 6100 FEB2 		jbsr output_byte_to_fdc
+ 357 0374 5282      		addq.l #1,%d2
+ 358 0376 588F      		addq.l #4,%sp
+ 359 0378 4A00      		tst.b %d0
+ 360 037a 660A      		jbne .L89
+ 361 037c 4EB9 0000 		jbsr enable
+ 361      0000 
+ 362 0382 7000      		moveq #0,%d0
+ 363 0384 601E      		jbra .L92
+ 364               	.L89:
+ 365 0386 1202      		move.b %d2,%d1
+ 366 0388 102A 0006 		move.b 6(%a2),%d0
+ 367 038c 760F      		moveq #15,%d3
+ 368 038e C083      		and.l %d3,%d0
+ 369 0390 41F9 0000 		lea command_length,%a0
+ 369      0000 
+ 370 0396 B430 0800 		cmp.b (%a0,%d0.l),%d2
+ 371 039a 65C4      		jbcs .L90
+ 372 039c 4EB9 0000 		jbsr enable
+ 372      0000 
+ 373 03a2 7001      		moveq #1,%d0
+ 374               	.L92:
+ 375 03a4 4CEE 040C 		movm.l -12(%fp),#0x40c
+ 375      FFF4 
+ 376 03aa 4E5E      		unlk %fp
+ 377 03ac 4E75      		rts
+ 378               		.size	output_command_to_fdc, .-output_command_to_fdc
+ 379               		.align	2
+ 380               		.globl	execute_docb
+ 381               		.type	execute_docb, @function
+ 382               	execute_docb:
+ 383 03ae 4E56 0000 		link.w %fp,#0
+ 384 03b2 48E7 3038 		movm.l #0x3038,-(%sp)
+ 385 03b6 246E 0008 		move.l 8(%fp),%a2
+ 386 03ba 266E 000C 		move.l 12(%fp),%a3
+ 387 03be 102A 0006 		move.b 6(%a2),%d0
+ 388 03c2 720F      		moveq #15,%d1
+ 389 03c4 C081      		and.l %d1,%d0
+ 390 03c6 41F9 0000 		lea command_length,%a0
+ 390      0000 
+ 391 03cc 4A30 0800 		tst.b (%a0,%d0.l)
+ 392 03d0 660A      		jbne .L98
+ 393 03d2 16BC 0005 		move.b #5,(%a3)
+ 394 03d6 7005      		moveq #5,%d0
+ 395 03d8 6000 0162 		jbra .L100
+ 396               	.L98:
+ 397 03dc 41F9 0000 		lea drive_no_present,%a0
+ 397      0000 
+ 398 03e2 4A30 0800 		tst.b (%a0,%d0.l)
+68K GAS  fdc8272.s 			page 9
+
+
+ 399 03e6 6604      		jbne .L101
+ 400 03e8 7604      		moveq #4,%d3
+ 401 03ea 6008      		jbra .L103
+ 402               	.L101:
+ 403 03ec 162A 0007 		move.b 7(%a2),%d3
+ 404 03f0 0203 0003 		and.b #3,%d3
+ 405               	.L103:
+ 406 03f4 7200      		moveq #0,%d1
+ 407 03f6 3239 0000 		move.w fdc_base_port,%d1
+ 407      0000 
+ 408 03fc 2241      		move.l %d1,%a1
+ 409 03fe 41F9 0000 		lea overlap_operation,%a0
+ 409      0000 
+ 410 0404 4A30 0800 		tst.b (%a0,%d0.l)
+ 411 0408 670A      		jbeq .L104
+ 412 040a 0829 0004 		btst #4,-32768(%a1)
+ 412      8000 
+ 413 0410 670C      		jbeq .L106
+ 414 0412 6026      		jbra .L131
+ 415               	.L104:
+ 416 0414 1029 8000 		move.b -32768(%a1),%d0
+ 417 0418 721F      		moveq #31,%d1
+ 418 041a C081      		and.l %d1,%d0
+ 419 041c 661C      		jbne .L131
+ 420               	.L106:
+ 421 041e 4EB9 0000 		jbsr disable
+ 421      0000 
+ 422 0424 7400      		moveq #0,%d2
+ 423 0426 1403      		move.b %d3,%d2
+ 424 0428 41F9 0000 		lea operation_in_progress,%a0
+ 424      0000 
+ 425 042e 4A30 2800 		tst.b (%a0,%d2.l)
+ 426 0432 6710      		jbeq .L109
+ 427 0434 4EB9 0000 		jbsr enable
+ 427      0000 
+ 428               	.L131:
+ 429 043a 16BC 0001 		move.b #1,(%a3)
+ 430 043e 7001      		moveq #1,%d0
+ 431 0440 6000 00FA 		jbra .L100
+ 432               	.L109:
+ 433 0444 11BC 0001 		move.b #1,(%a0,%d2.l)
+ 433      2800 
+ 434 044a 49F9 0000 		lea operation_complete,%a4
+ 434      0000 
+ 435 0450 4234 2800 		clr.b (%a4,%d2.l)
+ 436 0454 2002      		move.l %d2,%d0
+ 437 0456 D082      		add.l %d2,%d0
+ 438 0458 D080      		add.l %d0,%d0
+ 439 045a 41F9 0000 		lea operation_docb_ptr,%a0
+ 439      0000 
+ 440 0460 218A 0800 		move.l %a2,(%a0,%d0.l)
+ 441 0464 102A 0006 		move.b 6(%a2),%d0
+ 442 0468 720F      		moveq #15,%d1
+ 443 046a C081      		and.l %d1,%d0
+ 444 046c 41F9 0000 		lea overlap_operation,%a0
+ 444      0000 
+ 445 0472 4A30 0800 		tst.b (%a0,%d0.l)
+68K GAS  fdc8272.s 			page 10
+
+
+ 446 0476 6608      		jbne .L111
+ 447 0478 5203      		addq.b #1,%d3
+ 448 047a 13C3 0000 		move.b %d3,global_drive_no
+ 448      0000 
+ 449               	.L111:
+ 450 0480 4EB9 0000 		jbsr enable
+ 450      0000 
+ 451 0486 2F0A      		move.l %a2,-(%sp)
+ 452 0488 6100 FEC0 		jbsr output_command_to_fdc
+ 453 048c 588F      		addq.l #4,%sp
+ 454 048e 7200      		moveq #0,%d1
+ 455 0490 122A 0006 		move.b 6(%a2),%d1
+ 456 0494 4A00      		tst.b %d0
+ 457 0496 6614      		jbne .L113
+ 458 0498 700F      		moveq #15,%d0
+ 459 049a C081      		and.l %d1,%d0
+ 460 049c 2F00      		move.l %d0,-(%sp)
+ 461 049e 2F02      		move.l %d2,-(%sp)
+ 462 04a0 6100 FC34 		jbsr operation_clean_up
+ 463 04a4 16BC 0003 		move.b #3,(%a3)
+ 464 04a8 7003      		moveq #3,%d0
+ 465 04aa 601C      		jbra .L132
+ 466               	.L113:
+ 467 04ac 700F      		moveq #15,%d0
+ 468 04ae C081      		and.l %d1,%d0
+ 469 04b0 41F9 0000 		lea no_result,%a0
+ 469      0000 
+ 470 04b6 4A30 0800 		tst.b (%a0,%d0.l)
+ 471 04ba 6710      		jbeq .L115
+ 472 04bc 2F00      		move.l %d0,-(%sp)
+ 473 04be 2F02      		move.l %d2,-(%sp)
+ 474 04c0 6100 FC14 		jbsr operation_clean_up
+ 475 04c4 4213      		clr.b (%a3)
+ 476 04c6 7000      		moveq #0,%d0
+ 477               	.L132:
+ 478 04c8 508F      		addq.l #8,%sp
+ 479 04ca 6070      		jbra .L100
+ 480               	.L115:
+ 481 04cc 41F9 0000 		lea immed_result,%a0
+ 481      0000 
+ 482 04d2 4A30 0800 		tst.b (%a0,%d0.l)
+ 483 04d6 6724      		jbeq .L117
+ 484 04d8 2F0A      		move.l %a2,-(%sp)
+ 485 04da 6100 FCA6 		jbsr input_result_from_fdc
+ 486 04de 588F      		addq.l #4,%sp
+ 487 04e0 4A00      		tst.b %d0
+ 488 04e2 662E      		jbne .L119
+ 489 04e4 122A 0006 		move.b 6(%a2),%d1
+ 490 04e8 700F      		moveq #15,%d0
+ 491 04ea C280      		and.l %d0,%d1
+ 492 04ec 2F01      		move.l %d1,-(%sp)
+ 493 04ee 2F02      		move.l %d2,-(%sp)
+ 494 04f0 6100 FBE4 		jbsr operation_clean_up
+ 495 04f4 16BC 0004 		move.b #4,(%a3)
+ 496 04f8 7004      		moveq #4,%d0
+ 497 04fa 60CC      		jbra .L132
+ 498               	.L117:
+68K GAS  fdc8272.s 			page 11
+
+
+ 499 04fc 1034 2800 		move.b (%a4,%d2.l),%d0
+ 500               	.L121:
+ 501 0500 4A00      		tst.b %d0
+ 502 0502 67FC      		jbeq .L121
+ 503 0504 4A2A 0017 		tst.b 23(%a2)
+ 504 0508 6608      		jbne .L119
+ 505 050a 16BC 0004 		move.b #4,(%a3)
+ 506 050e 7004      		moveq #4,%d0
+ 507 0510 602A      		jbra .L100
+ 508               	.L119:
+ 509 0512 102A 0006 		move.b 6(%a2),%d0
+ 510 0516 720F      		moveq #15,%d1
+ 511 0518 C081      		and.l %d1,%d0
+ 512 051a 41F9 0000 		lea possible_error,%a0
+ 512      0000 
+ 513 0520 4A30 0800 		tst.b (%a0,%d0.l)
+ 514 0524 6710      		jbeq .L124
+ 515 0526 102A 0010 		move.b 16(%a2),%d0
+ 516 052a 0200 FFC0 		and.b #-64,%d0
+ 517 052e 6606      		jbne .L124
+ 518 0530 4213      		clr.b (%a3)
+ 519 0532 7000      		moveq #0,%d0
+ 520 0534 6006      		jbra .L100
+ 521               	.L124:
+ 522 0536 16BC 0002 		move.b #2,(%a3)
+ 523 053a 7002      		moveq #2,%d0
+ 524               	.L100:
+ 525 053c 4CEE 1C0C 		movm.l -20(%fp),#0x1c0c
+ 525      FFEC 
+ 526 0542 4E5E      		unlk %fp
+ 527 0544 4E75      		rts
+ 528               		.size	execute_docb, .-execute_docb
+ 529               		.align	2
+ 530               		.globl	fdc_specify
+ 531               		.type	fdc_specify, @function
+ 532               	fdc_specify:
+ 533 0546 4E56 FFFC 		link.w %fp,#-4
+ 534 054a 48E7 2030 		movm.l #0x2030,-(%sp)
+ 535 054e 206E 0008 		move.l 8(%fp),%a0
+ 536 0552 2428 0014 		move.l 20(%a0),%d2
+ 537 0556 2668 0010 		move.l 16(%a0),%a3
+ 538 055a 4240      		clr.w %d0
+ 539 055c 1028 0009 		move.b 9(%a0),%d0
+ 540 0560 33C0 0000 		move.w %d0,fdc_base_port
+ 540      0000 
+ 541 0566 B7F9 0000 		cmp.l cache_param.l,%a3
+ 541      0000 
+ 542 056c 6604      		jbne .L134
+ 543 056e 7000      		moveq #0,%d0
+ 544 0570 6036      		jbra .L136
+ 545               	.L134:
+ 546 0572 2442      		move.l %d2,%a2
+ 547 0574 5C8A      		addq.l #6,%a2
+ 548 0576 7000      		moveq #0,%d0
+ 549 0578 102B 000D 		move.b 13(%a3),%d0
+ 550 057c 2F00      		move.l %d0,-(%sp)
+ 551 057e 4EB9 0000 		jbsr wd_set_ldcr
+68K GAS  fdc8272.s 			page 12
+
+
+ 551      0000 
+ 552 0584 14BC 0003 		move.b #3,(%a2)
+ 553 0588 2042      		move.l %d2,%a0
+ 554 058a 5E88      		addq.l #7,%a0
+ 555 058c 1093      		move.b (%a3),(%a0)
+ 556 058e 116B 0001 		move.b 1(%a3),1(%a0)
+ 556      0001 
+ 557 0594 486E FFFF 		pea -1(%fp)
+ 558 0598 2F02      		move.l %d2,-(%sp)
+ 559 059a 6100 FE12 		jbsr execute_docb
+ 560 059e 7000      		moveq #0,%d0
+ 561 05a0 102E FFFF 		move.b -1(%fp),%d0
+ 562 05a4 4FEF 000C 		lea (12,%sp),%sp
+ 563               	.L136:
+ 564 05a8 4CEE 0C04 		movm.l -16(%fp),#0xc04
+ 564      FFF0 
+ 565 05ae 4E5E      		unlk %fp
+ 566 05b0 4E75      		rts
+ 567               		.size	fdc_specify, .-fdc_specify
+ 568               		.align	2
+ 569               		.globl	fdc_recalibrate
+ 570               		.type	fdc_recalibrate, @function
+ 571               	fdc_recalibrate:
+ 572 05b2 4E56 FFFC 		link.w %fp,#-4
+ 573 05b6 48E7 2030 		movm.l #0x2030,-(%sp)
+ 574 05ba 266E 0008 		move.l 8(%fp),%a3
+ 575 05be 7402      		moveq #2,%d2
+ 576               	.L139:
+ 577 05c0 177C FFFA 		move.b #-6,24(%a3)
+ 577      0018 
+ 578 05c6 2F0B      		move.l %a3,-(%sp)
+ 579 05c8 6100 FF7C 		jbsr fdc_specify
+ 580 05cc 2F0B      		move.l %a3,-(%sp)
+ 581 05ce 4EB9 0000 		jbsr wd_select
+ 581      0000 
+ 582 05d4 206B 0014 		move.l 20(%a3),%a0
+ 583 05d8 117C 0007 		move.b #7,6(%a0)
+ 583      0006 
+ 584 05de 206B 0014 		move.l 20(%a3),%a0
+ 585 05e2 102B 000A 		move.b 10(%a3),%d0
+ 586 05e6 0200 0001 		and.b #1,%d0
+ 587 05ea 1140 0007 		move.b %d0,7(%a0)
+ 588 05ee 486E FFFF 		pea -1(%fp)
+ 589 05f2 2F2B 0014 		move.l 20(%a3),-(%sp)
+ 590 05f6 45FA FDB6 		lea execute_docb,%a2
+ 591 05fa 4E92      		jbsr (%a2)
+ 592 05fc 206B 0014 		move.l 20(%a3),%a0
+ 593 0600 117C 0004 		move.b #4,6(%a0)
+ 593      0006 
+ 594 0606 206B 0014 		move.l 20(%a3),%a0
+ 595 060a 102B 000A 		move.b 10(%a3),%d0
+ 596 060e 0200 0001 		and.b #1,%d0
+ 597 0612 1140 0007 		move.b %d0,7(%a0)
+ 598 0616 486E FFFE 		pea -2(%fp)
+ 599 061a 2F2B 0014 		move.l 20(%a3),-(%sp)
+ 600 061e 4E92      		jbsr (%a2)
+ 601 0620 206B 0014 		move.l 20(%a3),%a0
+68K GAS  fdc8272.s 			page 13
+
+
+ 602 0624 1028 0010 		move.b 16(%a0),%d0
+ 603 0628 0200 0030 		and.b #48,%d0
+ 604 062c 122E FFFF 		move.b -1(%fp),%d1
+ 605 0630 822E FFFE 		or.b -2(%fp),%d1
+ 606 0634 0A00 0030 		eor.b #48,%d0
+ 607 0638 8200      		or.b %d0,%d1
+ 608 063a 4FEF 0018 		lea (24,%sp),%sp
+ 609 063e 6608      		jbne .L140
+ 610 0640 422B 0018 		clr.b 24(%a3)
+ 611 0644 7000      		moveq #0,%d0
+ 612 0646 6008      		jbra .L142
+ 613               	.L140:
+ 614 0648 5302      		subq.b #1,%d2
+ 615 064a 6600 FF74 		jbne .L139
+ 616 064e 7002      		moveq #2,%d0
+ 617               	.L142:
+ 618 0650 4CEE 0C04 		movm.l -16(%fp),#0xc04
+ 618      FFF0 
+ 619 0656 4E5E      		unlk %fp
+ 620 0658 4E75      		rts
+ 621               		.size	fdc_recalibrate, .-fdc_recalibrate
+ 622               		.align	2
+ 623               		.globl	fdc_seek
+ 624               		.type	fdc_seek, @function
+ 625               	fdc_seek:
+ 626 065a 4E56 FFFC 		link.w %fp,#-4
+ 627 065e 48E7 3C38 		movm.l #0x3c38,-(%sp)
+ 628 0662 246E 0008 		move.l 8(%fp),%a2
+ 629 0666 142E 000F 		move.b 15(%fp),%d2
+ 630 066a 1A2E 0013 		move.b 19(%fp),%d5
+ 631 066e 2F0A      		move.l %a2,-(%sp)
+ 632 0670 6100 FED4 		jbsr fdc_specify
+ 633 0674 2F0A      		move.l %a2,-(%sp)
+ 634 0676 4EB9 0000 		jbsr wd_select
+ 634      0000 
+ 635 067c 4204      		clr.b %d4
+ 636 067e 508F      		addq.l #8,%sp
+ 637 0680 6000 0082 		jbra .L148
+ 638               	.L149:
+ 639 0684 206A 0014 		move.l 20(%a2),%a0
+ 640 0688 5C88      		addq.l #6,%a0
+ 641 068a 10FC 000F 		move.b #15,(%a0)+
+ 642 068e 7001      		moveq #1,%d0
+ 643 0690 C085      		and.l %d5,%d0
+ 644 0692 D080      		add.l %d0,%d0
+ 645 0694 D080      		add.l %d0,%d0
+ 646 0696 122A 000A 		move.b 10(%a2),%d1
+ 647 069a 0201 0001 		and.b #1,%d1
+ 648 069e 8200      		or.b %d0,%d1
+ 649 06a0 10C1      		move.b %d1,(%a0)+
+ 650 06a2 2648      		move.l %a0,%a3
+ 651 06a4 1082      		move.b %d2,(%a0)
+ 652 06a6 260E      		move.l %fp,%d3
+ 653 06a8 5383      		subq.l #1,%d3
+ 654 06aa 2F03      		move.l %d3,-(%sp)
+ 655 06ac 2F2A 0014 		move.l 20(%a2),-(%sp)
+ 656 06b0 49FA FCFC 		lea execute_docb,%a4
+68K GAS  fdc8272.s 			page 14
+
+
+ 657 06b4 4E94      		jbsr (%a4)
+ 658 06b6 508F      		addq.l #8,%sp
+ 659 06b8 4A2E FFFF 		tst.b -1(%fp)
+ 660 06bc 670C      		jbeq .L150
+ 661 06be 2F0A      		move.l %a2,-(%sp)
+ 662 06c0 6100 FEF0 		jbsr fdc_recalibrate
+ 663 06c4 7000      		moveq #0,%d0
+ 664 06c6 588F      		addq.l #4,%sp
+ 665 06c8 6044      		jbra .L152
+ 666               	.L150:
+ 667 06ca 177C 004A 		move.b #74,-2(%a3)
+ 667      FFFE 
+ 668 06d0 2F03      		move.l %d3,-(%sp)
+ 669 06d2 2F2A 0014 		move.l 20(%a2),-(%sp)
+ 670 06d6 4E94      		jbsr (%a4)
+ 671 06d8 508F      		addq.l #8,%sp
+ 672 06da 4A2E FFFF 		tst.b -1(%fp)
+ 673 06de 6610      		jbne .L153
+ 674 06e0 206A 0014 		move.l 20(%a2),%a0
+ 675 06e4 1028 0013 		move.b 19(%a0),%d0
+ 676 06e8 1540 0018 		move.b %d0,24(%a2)
+ 677 06ec B400      		cmp.b %d0,%d2
+ 678 06ee 6708      		jbeq .L156
+ 679               	.L153:
+ 680 06f0 2F0A      		move.l %a2,-(%sp)
+ 681 06f2 6100 FEBE 		jbsr fdc_recalibrate
+ 682 06f6 588F      		addq.l #4,%sp
+ 683               	.L156:
+ 684 06f8 5204      		addq.b #1,%d4
+ 685 06fa 0C04 0005 		cmp.b #5,%d4
+ 686 06fe 6604      		jbne .L148
+ 687 0700 7002      		moveq #2,%d0
+ 688 0702 600A      		jbra .L152
+ 689               	.L148:
+ 690 0704 B42A 0018 		cmp.b 24(%a2),%d2
+ 691 0708 6600 FF7A 		jbne .L149
+ 692 070c 7000      		moveq #0,%d0
+ 693               	.L152:
+ 694 070e 4CEE 1C3C 		movm.l -32(%fp),#0x1c3c
+ 694      FFE0 
+ 695 0714 4E5E      		unlk %fp
+ 696 0716 4E75      		rts
+ 697               		.size	fdc_seek, .-fdc_seek
+ 698               		.globl	DD360
+ 699               		.section	.rodata
+ 700               		.type	DD360, @object
+ 701               		.size	DD360, 14
+ 702               	DD360:
+ 703 0000 DF        		.byte	-33
+ 704 0001 02        		.byte	2
+ 705 0002 25        		.byte	37
+ 706 0003 02        		.byte	2
+ 707 0004 09        		.byte	9
+ 708 0005 2A        		.byte	42
+ 709 0006 FF        		.byte	-1
+ 710 0007 50        		.byte	80
+ 711 0008 F6        		.byte	-10
+68K GAS  fdc8272.s 			page 15
+
+
+ 712 0009 0F        		.byte	15
+ 713 000a 08        		.byte	8
+ 714 000b 27        		.byte	39
+ 715 000c 50        		.byte	80
+ 716 000d 02        		.byte	2
+ 717               		.globl	HD1200
+ 718               		.type	HD1200, @object
+ 719               		.size	HD1200, 14
+ 720               	HD1200:
+ 721 000e DF        		.byte	-33
+ 722 000f 02        		.byte	2
+ 723 0010 25        		.byte	37
+ 724 0011 02        		.byte	2
+ 725 0012 0F        		.byte	15
+ 726 0013 1B        		.byte	27
+ 727 0014 FF        		.byte	-1
+ 728 0015 54        		.byte	84
+ 729 0016 F6        		.byte	-10
+ 730 0017 0F        		.byte	15
+ 731 0018 08        		.byte	8
+ 732 0019 4F        		.byte	79
+ 733 001a 00        		.byte	0
+ 734 001b 00        		.byte	0
+ 735               		.globl	DD720
+ 736               		.type	DD720, @object
+ 737               		.size	DD720, 14
+ 738               	DD720:
+ 739 001c DF        		.byte	-33
+ 740 001d 02        		.byte	2
+ 741 001e 25        		.byte	37
+ 742 001f 02        		.byte	2
+ 743 0020 09        		.byte	9
+ 744 0021 2A        		.byte	42
+ 745 0022 FF        		.byte	-1
+ 746 0023 50        		.byte	80
+ 747 0024 F6        		.byte	-10
+ 748 0025 0F        		.byte	15
+ 749 0026 08        		.byte	8
+ 750 0027 4F        		.byte	79
+ 751 0028 50        		.byte	80
+ 752 0029 02        		.byte	2
+ 753               		.globl	HD144
+ 754               		.type	HD144, @object
+ 755               		.size	HD144, 14
+ 756               	HD144:
+ 757 002a AF        		.byte	-81
+ 758 002b 02        		.byte	2
+ 759 002c 25        		.byte	37
+ 760 002d 02        		.byte	2
+ 761 002e 12        		.byte	18
+ 762 002f 1B        		.byte	27
+ 763 0030 FF        		.byte	-1
+ 764 0031 6C        		.byte	108
+ 765 0032 F6        		.byte	-10
+ 766 0033 0F        		.byte	15
+ 767 0034 08        		.byte	8
+ 768 0035 4F        		.byte	79
+68K GAS  fdc8272.s 			page 16
+
+
+ 769 0036 00        		.byte	0
+ 770 0037 00        		.byte	0
+ 771               		.globl	HD128
+ 772               		.type	HD128, @object
+ 773               		.size	HD128, 14
+ 774               	HD128:
+ 775 0038 AF        		.byte	-81
+ 776 0039 02        		.byte	2
+ 777 003a 25        		.byte	37
+ 778 003b 03        		.byte	3
+ 779 003c 08        		.byte	8
+ 780 003d 35        		.byte	53
+ 781 003e FF        		.byte	-1
+ 782 003f 74        		.byte	116
+ 783 0040 F6        		.byte	-10
+ 784 0041 0F        		.byte	15
+ 785 0042 08        		.byte	8
+ 786 0043 4F        		.byte	79
+ 787 0044 00        		.byte	0
+ 788 0045 00        		.byte	0
+ 789               		.type	command_length, @object
+ 790               		.size	command_length, 16
+ 791               	command_length:
+ 792 0046 00        		.byte	0
+ 793 0047 00        		.byte	0
+ 794 0048 09        		.byte	9
+ 795 0049 03        		.byte	3
+ 796 004a 02        		.byte	2
+ 797 004b 09        		.byte	9
+ 798 004c 09        		.byte	9
+ 799 004d 02        		.byte	2
+ 800 004e 01        		.byte	1
+ 801 004f 09        		.byte	9
+ 802 0050 02        		.byte	2
+ 803 0051 00        		.byte	0
+ 804 0052 09        		.byte	9
+ 805 0053 06        		.byte	6
+ 806 0054 00        		.byte	0
+ 807 0055 03        		.byte	3
+ 808               		.type	drive_no_present, @object
+ 809               		.size	drive_no_present, 16
+ 810               	drive_no_present:
+ 811 0056 00        		.byte	0
+ 812 0057 00        		.byte	0
+ 813 0058 01        		.byte	1
+ 814 0059 00        		.byte	0
+ 815 005a 01        		.byte	1
+ 816 005b 01        		.byte	1
+ 817 005c 01        		.byte	1
+ 818 005d 01        		.byte	1
+ 819 005e 00        		.byte	0
+ 820 005f 01        		.byte	1
+ 821 0060 01        		.byte	1
+ 822 0061 00        		.byte	0
+ 823 0062 01        		.byte	1
+ 824 0063 01        		.byte	1
+ 825 0064 00        		.byte	0
+68K GAS  fdc8272.s 			page 17
+
+
+ 826 0065 01        		.byte	1
+ 827               		.type	overlap_operation, @object
+ 828               		.size	overlap_operation, 16
+ 829               	overlap_operation:
+ 830 0066 00        		.byte	0
+ 831 0067 00        		.byte	0
+ 832 0068 00        		.byte	0
+ 833 0069 00        		.byte	0
+ 834 006a 00        		.byte	0
+ 835 006b 00        		.byte	0
+ 836 006c 00        		.byte	0
+ 837 006d 01        		.byte	1
+ 838 006e 00        		.byte	0
+ 839 006f 00        		.byte	0
+ 840 0070 00        		.byte	0
+ 841 0071 00        		.byte	0
+ 842 0072 00        		.byte	0
+ 843 0073 00        		.byte	0
+ 844 0074 00        		.byte	0
+ 845 0075 01        		.byte	1
+ 846               		.type	no_result, @object
+ 847               		.size	no_result, 16
+ 848               	no_result:
+ 849 0076 00        		.byte	0
+ 850 0077 00        		.byte	0
+ 851 0078 00        		.byte	0
+ 852 0079 01        		.byte	1
+ 853 007a 00        		.byte	0
+ 854 007b 00        		.byte	0
+ 855 007c 00        		.byte	0
+ 856 007d 00        		.byte	0
+ 857 007e 00        		.byte	0
+ 858 007f 00        		.byte	0
+ 859 0080 00        		.byte	0
+ 860 0081 00        		.byte	0
+ 861 0082 00        		.byte	0
+ 862 0083 00        		.byte	0
+ 863 0084 00        		.byte	0
+ 864 0085 00        		.byte	0
+ 865               		.type	immed_result, @object
+ 866               		.size	immed_result, 16
+ 867               	immed_result:
+ 868 0086 00        		.byte	0
+ 869 0087 00        		.byte	0
+ 870 0088 00        		.byte	0
+ 871 0089 00        		.byte	0
+ 872 008a 01        		.byte	1
+ 873 008b 00        		.byte	0
+ 874 008c 00        		.byte	0
+ 875 008d 00        		.byte	0
+ 876 008e 01        		.byte	1
+ 877 008f 00        		.byte	0
+ 878 0090 00        		.byte	0
+ 879 0091 00        		.byte	0
+ 880 0092 00        		.byte	0
+ 881 0093 00        		.byte	0
+ 882 0094 00        		.byte	0
+68K GAS  fdc8272.s 			page 18
+
+
+ 883 0095 00        		.byte	0
+ 884               		.type	possible_error, @object
+ 885               		.size	possible_error, 16
+ 886               	possible_error:
+ 887 0096 00        		.byte	0
+ 888 0097 00        		.byte	0
+ 889 0098 01        		.byte	1
+ 890 0099 00        		.byte	0
+ 891 009a 00        		.byte	0
+ 892 009b 01        		.byte	1
+ 893 009c 01        		.byte	1
+ 894 009d 01        		.byte	1
+ 895 009e 01        		.byte	1
+ 896 009f 01        		.byte	1
+ 897 00a0 01        		.byte	1
+ 898 00a1 00        		.byte	0
+ 899 00a2 01        		.byte	1
+ 900 00a3 01        		.byte	1
+ 901 00a4 00        		.byte	0
+ 902 00a5 01        		.byte	1
+ 903               		.local	operation_in_progress
+ 904               		.comm	operation_in_progress,5,1
+ 905               		.local	operation_complete
+ 906               		.comm	operation_complete,5,1
+ 907               		.local	interrupt_docb
+ 908               		.comm	interrupt_docb,24,4
+ 909               		.local	global_drive_no
+ 910               		.comm	global_drive_no,1,1
+ 911               		.comm	fdc_base_port,2,2
+ 912               		.comm	drive_status_change,4,1
+ 913               		.comm	drive_ready,4,1
+ 914               		.comm	operation_docb_ptr,20,4
+ 915               		.comm	disk_table,32,4
+ 916               		.comm	cache_param,4,4
+ 917               		.ident	"GCC: (GNU) 4.1.1"
+68K GAS  fdc8272.s 			page 19
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 fdc8272.c
+                            *ABS*:000109a0 CPU
+                            *ABS*:00000001 RETAIL
+           fdc8272.s:7      .text:00000000 initialize_drivers
+                            *COM*:00000004 drive_ready
+                            *COM*:00000004 drive_status_change
+                             .bss:00000000 operation_in_progress
+           fdc8272.s:904    .bss:00000005 operation_complete
+           fdc8272.s:908    .bss:00000024 global_drive_no
+           fdc8272.s:32     .text:0000004c output_controls_to_dma
+           fdc8272.s:40     .text:00000054 copy_int_result
+                            *COM*:00000014 operation_docb_ptr
+           fdc8272.s:908    .bss:0000000c interrupt_docb
+           fdc8272.s:72     .text:000000b2 fdc_info
+                            *COM*:00000020 disk_table
+           fdc8272.s:88     .text:000000d6 operation_clean_up
+           fdc8272.s:829    .rodata:00000066 overlap_operation
+           fdc8272.s:113    .text:0000011e fdc_ready_for_result
+                            *COM*:00000002 fdc_base_port
+           fdc8272.s:139    .text:00000152 input_byte_from_fdc
+           fdc8272.s:165    .text:00000182 input_result_from_fdc
+           fdc8272.s:211    .text:000001f4 fdc_ready_for_command
+           fdc8272.s:232    .text:00000224 output_byte_to_fdc
+           fdc8272.s:255    .text:00000250 fdcint
+           fdc8272.s:343    .text:0000034a output_command_to_fdc
+           fdc8272.s:791    .rodata:00000046 command_length
+           fdc8272.s:382    .text:000003ae execute_docb
+           fdc8272.s:810    .rodata:00000056 drive_no_present
+           fdc8272.s:848    .rodata:00000076 no_result
+           fdc8272.s:867    .rodata:00000086 immed_result
+           fdc8272.s:886    .rodata:00000096 possible_error
+           fdc8272.s:532    .text:00000546 fdc_specify
+                            *COM*:00000004 cache_param
+           fdc8272.s:571    .text:000005b2 fdc_recalibrate
+           fdc8272.s:625    .text:0000065a fdc_seek
+           fdc8272.s:702    .rodata:00000000 DD360
+           fdc8272.s:720    .rodata:0000000e HD1200
+           fdc8272.s:738    .rodata:0000001c DD720
+           fdc8272.s:756    .rodata:0000002a HD144
+           fdc8272.s:774    .rodata:00000038 HD128
+
+UNDEFINED SYMBOLS
+disable
+enable
+usec12
+wd_set_ldcr
+wd_select

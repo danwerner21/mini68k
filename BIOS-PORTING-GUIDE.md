@@ -4,6 +4,8 @@ This guide is for anyone bringing up an operating system, monitor or other stand
 
 Everything here comes from the BIOS source in [bios/bios-10.2](bios/bios-10.2), the CP/M-68K port in [bios/cpm68e](bios/cpm68e) and the schematic in [hardware/sbc](hardware/sbc). Where the source and the old release notes disagree, the source wins, and the guide says so.
 
+> **BIOS 10.3 with DSKY support** ([bios/bios-10.3](bios/bios-10.3)) adds the DSKY front panel: a start message and boot menu on the panel, the `panel` command, and `TRAP #8` functions **24–31** for programs and operating systems (§8.6). Everything else in this guide applies to it too, except that 10.3 numbers the disk board types differently in Setup.
+
 ---
 
 ## Contents
@@ -244,6 +246,7 @@ The prompt shows the current FAT directory. The first character shows the mode t
 | `execute <addr> [u\|s]` | Jump to an address that's already in memory |
 | `today` | Print the date and time |
 | `rem` | Comment (for use in `.CMD` files) |
+| `panel` | Open the boot menu on the DSKY front panel (10.3 with DSKY support, §8.6) |
 | `<file> [args]` | Load and run a file (see below) |
 
 **An OS normally needs supervisor mode.** Start it with `s myos`, or put `supv` in `BOOT.CMD` before the program name.
@@ -349,7 +352,7 @@ Handlers exit through `bios_good_return`, which clears N, V and C in the stacked
 | Rule | Details |
 |---|---|
 | Function number | Only **D0.b** is used, and it's sign-extended. Load it with `move.l #n,%d0` to be safe. |
-| Valid numbers | 0–31 are in the table. **An undefined number does not return an error**: it prints `Undefined BIOS call` with D0, D1, D2 and A0, then halts the system. |
+| Valid numbers | 0–31 are in the table. **An undefined number does not return an error**: it prints `Undefined BIOS call` with D0, D1, D2 and A0, then halts the system. On a BIOS without DSKY support that includes 24–31; see §8.6 for how to check before calling them. |
 | Caller mode | User or supervisor. `TRAP` always enters supervisor mode, so user programs can do I/O through the BIOS even though they can't touch I/O space directly. |
 | Stack | The BIOS runs on the **caller's supervisor stack** (SSP). Keep at least ~512 bytes free on the SSP; the disk drivers are C code. |
 | Register preservation | Only **A6** is explicitly saved by the dispatcher. Treat **D0, D1, A0, A1** and any register that returns a result as **clobbered**. The disk path also saves and restores D1/A0/A1/A5, and the C drivers follow the GCC m68k ABI (they preserve D2–D7 and A2–A6). Saving D2 and D3 yourself, as the CP/M glue does, is safest. |
@@ -381,7 +384,17 @@ Function numbers are defined in [biostrap.s](bios/bios-10.2/biostrap.s). Include
 | 14 | `disk_verify` | D1 = disk #, D2 = LBA, D3 = sector count | D0 = 0 if OK | C set, D0 ≠ 0 |
 | 15 | `disk_format` | D1 = disk #, A0 → interleave/track info | D0 = 0 if OK | floppies only |
 | 20 | `day_time` | D1 = format (0–3) | D0 = date, D1 = time | never |
-| 9, 16–19, 21–31 | — | — | — | *undefined: halts* |
+| 24 | `dsky_status` | — | D0 = 1 panel found, 0 none; D1 = its port | never |
+| 25 | `dsky_hex` | D1 = value, D2 = decimal points, D3 = digits used (0 = all) | D0 = 0 | C set: no panel, or bad D3 |
+| 26 | `dsky_segs` | A0 → 8 segment bytes | D0 = 0 | C set: no panel |
+| 27 | `dsky_leds` | D1 = LED mask, D2 = 0 set / 1 on / 2 off / 3 toggle | D0 = new LED mask | C set: no panel, or D2 > 3 |
+| 28 | `dsky_beep` | D1 = 0 off / 1 on / 2 toggle | D0 = new state | C set: no panel, or D1 > 2 |
+| 29 | `dsky_keytst` | — | D0 = keys waiting (0–8) | C set: no panel |
+| 30 | `dsky_keyget` | — (waits) | D1 = key, SHIFT, CTRL, 8279 code; D0 = 0 | C set: no panel |
+| 31 | `dsky_string` | A0 → string | D0 = 0 | C set: no panel |
+| 9, 16–19, 21–23 | — | — | — | *undefined: halts* |
+
+Functions 24–31 are only in **BIOS 10.3 with DSKY support**. On other BIOSes they're undefined, and calling one halts the system. To check safely, search the BIOS ROM (`0xFFF80000`–`0xFFF8FFFF`, the size of a debug build) for the string `DSKY-BIOS-24-31` before the first call (`dsky_bios_has_calls()` in [dskycall.h](bios/bios-10.3/dskycall.h) does this).
 
 ### 8.2 Console
 
@@ -472,6 +485,88 @@ All disk calls go through a second dispatcher, `bios_disk` ([dualide.s](bios/bio
 | 3 | BCD `CC YY MM DD` | BCD `00 hh mm ss` |
 
 The time only advances while interrupts are enabled and vector 19 still points at the BIOS timer handler (§11).
+
+### 8.6 DSKY front panel (functions 24–31)
+
+*BIOS 10.3 with DSKY support only.* The full reference, in the same style as the other calls, is in [bios_doc.txt](bios/bios-10.3/bios_doc.txt). Assembler symbols are in [biostrap.s](bios/bios-10.3/biostrap.s), and C wrappers for any m68k gcc are in [dskycall.h](bios/bios-10.3/dskycall.h).
+
+**The panel.** An 8279 keyboard/display controller drives 8 seven-segment digits, LEDs D1–D32, a beeper and a 30-key keypad. It sits on the ECB bus at port **0x06** (data) and **0x07** (command/status), set by DIP switches on the interface board; the BIOS's port is `DSKY_PORT` in [dsky.h](bios/bios-10.3/dsky.h). At reset the BIOS looks for the panel by writing the 8279's display RAM and reading it back. If the panel is there, the BIOS shows a start message, then a boot menu that runs the auto-boot countdown (see below).
+
+**What the calls do for you.**
+* **1 always means lit.** The board's segment and LED drivers are active low; the BIOS inverts for you.
+* **The 8279's blanking code is kept right.** Every 8279 Clear command also sets the code shown between digits, and on this board the wrong code lights every segment and the beeper. Use the BIOS calls rather than programming the 8279 yourself, or see the warning in [dsky.c](bios/bios-10.3/dsky.c).
+* **Digits, LEDs and the beeper are independent.** Writing one never changes another.
+
+**Conventions.**
+* Digits are numbered **0–7 from the left**.
+* A segment byte is bit 0 = a, 1 = b, 2 = c, 3 = d, 4 = e, 5 = f, 6 = g, 7 = decimal point (a at the top, then clockwise, g in the middle).
+* LED masks: bit *n*−1 is LED D*n*. D1–D30 are the LEDs in the keys, row by row from the top left; D31 and D32 are beside the digits.
+* All calls except 24 return **carry set and D0 = −1** if there's no panel or an argument is out of range. Test the carry rather than D0: an LED mask with D32 lit is negative.
+* They keep A0, A1, D2–D7 and A2–A5. Like all BIOS calls, they aren't re-entrant.
+
+**24: `dsky_status`.** D0 = 1 if the panel was found at reset, 0 if not. D1 = its port. Never an error, so it's the safe first call.
+
+**25: `dsky_hex`.** Shows **D1** in hex; its low nibble goes in the rightmost digit written. **D2** bit *n* lights the point of digit *n* (only the digits written are affected). **D3** = 0 writes all 8 digits; otherwise D3 = (first digit << 8) + number of digits writes only those and leaves the rest alone. For example, a monitor can show an address in digits 0–3 with D3 = `0x0004`, and a data byte in digits 6–7 with D3 = `0x0602`.
+
+**26: `dsky_segs`.** **A0** → 8 raw segment bytes, digit 0 first.
+
+**27: `dsky_leds`.** **D1** = LED mask; **D2** = 0 sets all LEDs to the mask, 1 turns on, 2 turns off and 3 toggles the LEDs in the mask. Returns the new mask in **D0**. D1 = 0 with D2 = 1 reads the LEDs without changing them.
+
+**28: `dsky_beep`.** **D1** = 0 off, 1 on, 2 toggle. Returns the new state in **D0**. The beeper stays on until you turn it off, so time a beep yourself (the `day_time` tick counter in §8.5 works).
+
+**29: `dsky_keytst`.** D0 = keys waiting in the 8279's FIFO (0–8). The 8279 debounces keys in hardware.
+
+**30: `dsky_keyget`.** Waits for a key; there's no timeout, so call 29 first if you mustn't wait. Returns D0 = 0 and:
+
+| D1 bits | Meaning |
+|---|---|
+| 0–7 | Key: `0x00`–`0x0F` hex keys 0–F; `0x10` FW, `0x11` BW, `0x12` BO, `0x13` GO, `0x14` EX, `0x15` DE, `0x16` EN, `0x17` CL, `0x18`–`0x1B` F1–F4; `0xFF` unknown |
+| 8 | SHIFT was held |
+| 9 | CTRL was held |
+| 16–23 | The 8279's own key code: CTRL (bit 7), SHIFT (bit 6), scan line 0–4 (bits 5–3), return line 0–5 (bits 2–0). SHIFT and CTRL are pin levels here, so 0 means held. |
+
+SHIFT and CTRL only modify other keys; they don't produce keys of their own.
+
+**31: `dsky_string`.** **A0** → a NUL-terminated string. Up to 8 characters fill the digits from the left, and the rest are blanked. A `.` lights the point of the character before it and takes no digit. Letters use the usual seven-segment shapes, upper and lower case alike; K, M, V, W and X are only approximate.
+
+**Example (C, with [dskycall.h](bios/bios-10.3/dskycall.h)):**
+
+```c
+#include "dskycall.h"
+
+void panel_demo(void)
+{
+    long key;
+
+    if (!dsky_bios_has_calls() || dsky_status(0) <= 0)
+        return;                         /* no DSKY calls, or no panel */
+    dsky_string("rEAdY");
+    dsky_leds(1UL << (9 - 1), DSKY_ON, 0);  /* light the LED in GO */
+    do {
+        key = dsky_keyget();
+        dsky_hex((unsigned long)key & 0xFF, 0, DSKY_DIGITS(6, 2));
+    } while (DSKY_KEY(key) != DSKY_KEY_GO);
+    dsky_leds(0, DSKY_SET, 0);
+}
+```
+
+**Example (assembler):**
+
+```asm
+	.include "biostrap.s"
+	/* first check the ROM holds "DSKY-BIOS-24-31" (see above) */
+	move.l	#dsky_status,%d0
+	trap	#BIOS
+	tst.l	%d0
+	beq.s	no_panel
+	move.l	#0x00C0FFEE,%d1		/* show 00C0FFEE */
+	moveq	#0,%d2			/* no decimal points */
+	moveq	#0,%d3			/* all 8 digits */
+	move.l	#dsky_hex,%d0
+	trap	#BIOS
+```
+
+**The boot menu.** At reset, before the console prompt, the panel shows a menu: **Auto** (if `BOOT.CMD` exists), **CPM** (CP/M-68K from ROM), **SEtuP**, **Con**, then the `.CMD`, `.ELF`, `.OUT`, `.68K` and `.SYS` files on the boot disk. FW and BW move through it, GO runs the entry, EX runs it in supervisor mode (like `s name`), and CL goes to the console prompt. The auto-boot countdown shows on the panel; any panel key or console key cancels it. **SEtuP** sets the auto-boot time, the first boot disk and the console baud rate (EN next item, FW/BW change, GO save, CL cancel). The `panel` command opens the menu again from the prompt.
 
 ---
 
@@ -839,6 +934,7 @@ I/O is only reachable in supervisor mode. ECB port *p* is at **`0xFFFF8000 + p`*
 | 0x43 | `0xFFFF8043` | DS1302 RTC/NVRAM | Bit-banged ([ds1302.s](bios/bios-10.2/ds1302.s)) |
 | 0x44–0x47 | `0xFFFF8044` | 82C55 PPI | Port A/B/C/control. Also the PPIDE interface. |
 | 0x48–0x4F | `0xFFFF8048` | 16550 UART | Standard 16550 register layout: `THR/RBR` +0, `IER` +1, `IIR/FCR` +2, `LCR` +3, `MCR` +4, `LSR` +5, `MSR` +6, `SCR` +7 |
+| 0x06–0x07 | `0xFFFF8006` | DSKY front panel (8279) | Data +0, command/status +1. Set by DIP switches; use the BIOS calls (§8.6) rather than the chip directly. |
 | other | `0xFFFF8000 + p` | Dual-IDE, DiskIO, Dual-SD, etc. | Port set by the board's jumpers and recorded in the NVRAM |
 
 You don't have to use the BIOS for the console. Polled UART output looks like this:
@@ -964,5 +1060,8 @@ _read_sector:
 | [bios/bios-10.2/crt0.s](bios/bios-10.2/crt0.s) | Minimal C runtime for standalone programs |
 | [bios/bios-10.2/memtest3.s](bios/bios-10.2/memtest3.s) | Full memory diagnostic |
 | [bios/bios-10.2/makefile](bios/bios-10.2/makefile) | Build: `make MINI=1 RETAIL=1` |
+| [bios/bios-10.3/dsky.c](bios/bios-10.3/dsky.c), [dsky.h](bios/bios-10.3/dsky.h) | DSKY front panel: detection, start message, boot menu, panel Setup, functions 24–31 (10.3 with DSKY support) |
+| [bios/bios-10.3/dskycall.h](bios/bios-10.3/dskycall.h) | C wrappers for the DSKY functions, for programs and operating systems |
+| [bios/bios-10.3/bios_doc.txt](bios/bios-10.3/bios_doc.txt) | Call reference, including the DSKY functions |
 | [bios/cpm68e/n8bios3.s](bios/cpm68e/n8bios3.s), [n8iox.s](bios/cpm68e/n8iox.s), [n8io.c](bios/cpm68e/n8io.c) | CP/M-68K port: a worked example of an OS on top of this BIOS |
 | [hardware/sbc/mini-m68k-v2-sch.pdf](hardware/sbc/mini-m68k-v2-sch.pdf) | CPU board schematic (decode on sheet 8, memory and protection on sheet 5, interrupts on sheet 3) |

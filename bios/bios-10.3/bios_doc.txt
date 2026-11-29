@@ -1,0 +1,351 @@
+/* bios_doc.txt
+
+	Copyright (C) 2011,2015,2022 John R. Coffman.
+	Licensed for hobbyist use only.
+***********************************************************************
+    Most of the information here is from:
+	biostrap.s	trap definitions file
+	dualide.s	more info on disk calls
+
+#--------------------------------------------------------------------------
+#  bios_xxx
+#--------------------------------------------------------------------------
+#  bios calls pass arguments in the general registers
+#  address registers used to pass data in memory
+#  N.B. undefined bios calls are considered a catastrophic error (HALT)
+#
+#    Call with:
+#	D0 = function code <byte, word, or long>
+#	D1 = data, if required, size as needed by particular call
+#	A0 = address data, if needed (always <long>)
+#
+#    Return with:
+#	D0 = possible error code; not all calls return a completion code
+#	D1 = possible call return, as defined for individual call
+#
+#  N.B. all bios calls indicate a good return with the C=0, (also S=0, V=0)
+#	errors are indicated, even with no error code, C=1, (also S=1, V=1)
+#--------------------------------------------------------------------------
+
+/*
+
+#  There is no error return.
+#
+
+#--------------------------------------------------------------------------
+# Serial Line calls:  sioput, sioget, siotest, siostr
+#
+
+
+#--------------------------------------------------------------------------
+#  bios_sioput
+#--------------------------------------------------------------------------
+#  put a character to the console serial line 
+#
+#    Call with:
+#	D0 = 2	  function code
+#	D1 = <char> to write out
+#
+#    Return with:
+#	Carry = 0
+#	There is no error code return.
+#
+#--------------------------------------------------------------------------
+
+
+
+
+#--------------------------------------------------------------------------
+#  bios_siostr
+#--------------------------------------------------------------------------
+#  put a character string to the console serial line 
+#
+#    Call with:
+#	D0 = 3	  function code
+#	D1 = <terminating character> usually NULL; i.e., zero
+#	A0 = <address of string> usually <NUL> terminated
+#
+#    Return with:
+#	D0 = number of charactes put out <long>  (may be zero)
+#	Carry = 0
+#
+#    Error return:	if string is >4096 characters
+#	Carry = 1
+#	D0 = 0xFFFFFFFF (-1)
+#
+#  Note: a 25x80 screen full is only 2000 characters
+#
+#--------------------------------------------------------------------------
+
+
+
+
+#--------------------------------------------------------------------------
+#  bios_sioget
+#--------------------------------------------------------------------------
+#  get a character from the console serial line, always wait for one to
+#  	be received
+#
+#    Call with:
+#	D0 = 4	  function code
+#
+#    Return with:
+#	D0 = <char> returned from console keyboard
+#	Carry = 0
+#
+#	There is no timeout, and no error return.
+#
+#--------------------------------------------------------------------------
+
+
+
+
+
+/*
+#--------------------------------------------------------------------------
+#  bios_daytime
+#--------------------------------------------------------------------------
+#  date & time BIOS call
+#
+#    Call with:
+#	D0 = 20	  function code
+#	D1 = return format option:
+#		0 = Julian day, tick count since midnight (binary)
+#		1 = Days since Dec. 31, 1900 (i.e., Jan. 1, 1901 = 1)
+#		    Time in binary seconds since midnight
+#		2 = Binary date:  Word:4:8:4  =  Year:Month(4):Day(8):DayOfWeek(4)  Year=2011, e.g.
+#		    Binary time:  Byte:Byte:Byte:Byte = 0:Hour:Minute:Second (24-hr format)
+#		3 = BCD date:  Byte:Byte:Byte:Byte = Century:Year:Month:Day
+#		    BCD time:  Byte:Byte:Byte:Byte = 00:hh:mm:ss
+#
+#    Return with:
+#	D0 = 	date, per format option
+#	D1 =	time, per format option
+#
+#  There is no error return.
+#
+#--------------------------------------------------------------------------
+*/
+
+
+
+
+/*
+#--------------------------------------------------------------------------
+# DSKY front panel calls:  functions 24 - 31
+#--------------------------------------------------------------------------
+#  The DSKY front panel is an 8279 keyboard/display controller with
+#  8 seven-segment digits, LEDs D1-D32, a beeper and a 30-key keypad,
+#  on the ECB bus at port 0x06 (data) and 0x07 (command/status).  The
+#  port is set at build time (DSKY_PORT in dsky.h).  The BIOS finds the
+#  panel at reset, shows a start message, and runs a boot menu on it.
+#
+#  The calls let an operating system or program use the panel.  They
+#  hide the board's details: 1 always means "lit" (the board's drivers
+#  are active low), and the 8279's blanking code is always kept right.
+#  The digits, the LEDs and the beeper are independent: changing one
+#  never changes another.
+#
+#  Digits are numbered 0-7 from the left.  A segment byte has bit 0 = a,
+#  1 = b, 2 = c, 3 = d, 4 = e, 5 = f, 6 = g, 7 = decimal point:
+#
+#		 aaa
+#		f   b
+#		f   b
+#		 ggg
+#		e   c
+#		e   c
+#		 ddd  p
+#
+#  Only BIOSes with DSKY support have these calls, and an undefined BIOS
+#  call halts the system.  Before the first call, search the BIOS ROM
+#  (0xFFF80000 to 0xFFF8FFFF, 64K) for the string "DSKY-BIOS-24-31";
+#  if it is there, the calls exist.  Then call dsky_status to find out
+#  whether a panel is connected.
+#
+#  All calls except 24 return with Carry = 1 and D0 = -1 when there is
+#  no panel, or when an argument is out of range.  A0 and A1 are kept;
+#  D2-D7 and A2-A5 are kept.  The calls are not re-entrant, like all
+#  BIOS calls.
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_status	(24)
+#--------------------------------------------------------------------------
+#  is there a panel?
+#
+#    Call with:
+#	D0 = 24	  function code
+#
+#    Return with:
+#	D0 = 1 if the panel was found at reset, 0 if not
+#	D1 = the port the BIOS uses for it
+#	Carry = 0 (there is no error return)
+#
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_hex	(25)
+#--------------------------------------------------------------------------
+#  show a number in hex
+#
+#    Call with:
+#	D0 = 25	  function code
+#	D1 = value; its low nibble goes in the rightmost digit used
+#	D2 = decimal points: bit n lights the point of digit n (0 = left);
+#	     only the digits being written are affected
+#	D3 = 0 to use all 8 digits, or
+#	     (first digit << 8) + number of digits, to write only part of
+#	     the display; e.g. D3 = 0x0004 writes digits 0-3 (an address)
+#	     and D3 = 0x0602 writes digits 6-7 (a data byte), leaving the
+#	     other digits as they are
+#
+#    Return with:
+#	D0 = 0, Carry = 0
+#
+#    Error return:	no panel; or the digits in D3 are not within 0-7
+#	D0 = -1, Carry = 1
+#
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_segs	(26)
+#--------------------------------------------------------------------------
+#  show raw segment patterns
+#
+#    Call with:
+#	D0 = 26	  function code
+#	A0 = address of 8 segment bytes, digit 0 (left) first
+#
+#    Return with:
+#	D0 = 0, Carry = 0
+#
+#    Error return:	no panel
+#	D0 = -1, Carry = 1
+#
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_leds	(27)
+#--------------------------------------------------------------------------
+#  set, turn on, turn off or toggle LEDs
+#
+#    Call with:
+#	D0 = 27	  function code
+#	D1 = LED mask: bit n-1 is LED Dn (bit 0 = D1 ... bit 31 = D32)
+#	D2 = operation:	0 = set all LEDs to the mask
+#			1 = turn on the LEDs in the mask
+#			2 = turn off the LEDs in the mask
+#			3 = toggle the LEDs in the mask
+#	     D1 = 0 with D2 = 1 just reads the LEDs.
+#
+#    Return with:
+#	D0 = the new LED mask, Carry = 0
+#
+#    Error return:	no panel; or D2 > 3
+#	D0 = -1, Carry = 1  (test the Carry, not D0: LED D32 makes the
+#			     mask negative)
+#
+#  On the panel, D1-D30 are the LEDs in the keys, row by row from the
+#  top left (D1 = key D, D2 = E, D3 = F, D4 = BO, D5 = F4, D6 = A ...
+#  D26 = FW, D27 = 0, D28 = BW, D29 = CL, D30 = CTRL); D31 and D32 are
+#  the two LEDs beside the digits.
+#
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_beep	(28)
+#--------------------------------------------------------------------------
+#  turn the beeper on or off
+#
+#    Call with:
+#	D0 = 28	  function code
+#	D1 = 0 off, 1 on, 2 toggle
+#
+#    Return with:
+#	D0 = the new state (0 off, 1 on), Carry = 0
+#
+#    Error return:	no panel; or D1 > 2
+#	D0 = -1, Carry = 1
+#
+#  The beeper stays on until it is turned off: time a beep yourself.
+#
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_keytst	(29)
+#--------------------------------------------------------------------------
+#  are there keys waiting?
+#
+#    Call with:
+#	D0 = 29	  function code
+#
+#    Return with:
+#	D0 = number of keys waiting (0-8), Carry = 0
+#
+#    Error return:	no panel
+#	D0 = -1, Carry = 1
+#
+#  The 8279 debounces the keys and keeps up to 8 in its FIFO.
+#
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_keyget	(30)
+#--------------------------------------------------------------------------
+#  get a key, waiting for one
+#
+#    Call with:
+#	D0 = 30	  function code
+#
+#    Return with:
+#	D0 = 0, Carry = 0
+#	D1 bits 0-7   = key:  0x00-0x0F  the hex keys 0-F
+#				0x10 FW   0x11 BW   0x12 BO   0x13 GO
+#				0x14 EX   0x15 DE   0x16 EN   0x17 CL
+#				0x18 F1   0x19 F2   0x1A F3   0x1B F4
+#				0xFF unknown
+#	   bit 8      = SHIFT was held
+#	   bit 9      = CTRL was held
+#	   bits 16-23 = the 8279's own key code (CTRL, SHIFT, scan 0-4,
+#			return line 0-5)
+#
+#    Error return:	no panel
+#	D0 = -1, Carry = 1
+#
+#  There is no timeout: call dsky_keytst first to avoid waiting.  SHIFT
+#  and CTRL are not keys of their own; they only modify other keys.
+#
+#--------------------------------------------------------------------------
+
+
+#--------------------------------------------------------------------------
+#  dsky_string	(31)
+#--------------------------------------------------------------------------
+#  show text
+#
+#    Call with:
+#	D0 = 31	  function code
+#	A0 = address of a NUL-terminated string
+#
+#    Return with:
+#	D0 = 0, Carry = 0
+#
+#    Error return:	no panel
+#	D0 = -1, Carry = 1
+#
+#  Up to 8 characters fill the digits from the left; the rest of the
+#  digits are blanked.  A '.' lights the point of the character before
+#  it and takes no digit of its own.  Letters are shown in the usual
+#  seven-segment shapes (upper and lower case look the same); K, M, V,
+#  W and X are only approximate.  Characters with no shape are blank.
+#
+#--------------------------------------------------------------------------
+*/

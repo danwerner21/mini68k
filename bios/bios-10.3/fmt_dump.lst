@@ -1,0 +1,456 @@
+68K GAS  fmt_dump.s 			page 1
+
+
+   1               	#NO_APP
+   2               		.file	"fmt_dump.c"
+   3               		.section	.rodata.str1.1,"aMS",@progbits,1
+   4               	.LC0:
+   5 0000 4400      		.string	"D"
+   6               	.LC1:
+   7 0002 4100      		.string	"A"
+   8               	.LC2:
+   9 0004 2041 00   		.string	" A"
+  10               	.LC3:
+  11 0007 2020 2573 		.string	"  %s%hd %08lx"
+  11      2568 6420 
+  11      2530 386C 
+  11      7800 
+  12               	.LC4:
+  13 0015 0A00      		.string	"\n"
+  14               		.text
+  15               		.align	2
+  16               		.globl	print_reg_state
+  17               		.type	print_reg_state, @function
+  18               	print_reg_state:
+  19 0000 4E56 0000 		link.w %fp,#0
+  20 0004 48E7 3820 		movm.l #0x3820,-(%sp)
+  21 0008 246E 0008 		move.l 8(%fp),%a2
+  22 000c 082A 0005 		btst #5,78(%a2)
+  22      004E 
+  23 0012 670E      		jbeq .L2
+  24 0014 302A 0040 		move.w 64(%a2),%d0
+  25 0018 3200      		move.w %d0,%d1
+  26 001a 4841      		swap %d1
+  27 001c 322A 0042 		mov.w 66(%a2),%d1
+  28 0020 600C      		jbra .L4
+  29               	.L2:
+  30 0022 382A 0044 		move.w 68(%a2),%d4
+  31 0026 3204      		move.w %d4,%d1
+  32 0028 4841      		swap %d1
+  33 002a 322A 0046 		mov.w 70(%a2),%d1
+  34               	.L4:
+  35 002e 2001      		move.l %d1,%d0
+  36 0030 4240      		clr.w %d0
+  37 0032 4840      		swap %d0
+  38 0034 3540 003C 		move.w %d0,60(%a2)
+  39 0038 3541 003E 		move.w %d1,62(%a2)
+  40 003c 4242      		clr.w %d2
+  41 003e 4243      		clr.w %d3
+  42 0040 6052      		jbra .L21
+  43               	.L6:
+  44 0042 3202      		move.w %d2,%d1
+  45 0044 5141      		subq.w #8,%d1
+  46 0046 0C42 0007 		cmp.w #7,%d2
+  47 004a 6E0A      		jbgt .L7
+  48 004c 3202      		move.w %d2,%d1
+  49 004e 203C 0000 		move.l #.LC0,%d0
+  49      0000 
+  50 0054 6012      		jbra .L9
+  51               	.L7:
+  52 0056 203C 0000 		move.l #.LC1,%d0
+68K GAS  fmt_dump.s 			page 2
+
+
+  52      0000 
+  53 005c 0C42 000B 		cmp.w #11,%d2
+  54 0060 6E06      		jbgt .L9
+  55 0062 203C 0000 		move.l #.LC2,%d0
+  55      0000 
+  56               	.L9:
+  57 0068 3042      		move.w %d2,%a0
+  58 006a D1C8      		add.l %a0,%a0
+  59 006c D1C8      		add.l %a0,%a0
+  60 006e 3272 8800 		move.w (%a2,%a0.l),%a1
+  61 0072 3809      		move.w %a1,%d4
+  62 0074 4844      		swap %d4
+  63 0076 3832 8802 		mov.w 2(%a2,%a0.l),%d4
+  64 007a 2F04      		move.l %d4,-(%sp)
+  65 007c 3041      		move.w %d1,%a0
+  66 007e 2F08      		move.l %a0,-(%sp)
+  67 0080 2F00      		move.l %d0,-(%sp)
+  68 0082 4879 0000 		pea .LC3
+  68      0000 
+  69 0088 4EB9 0000 		jbsr cprintf
+  69      0000 
+  70 008e 5842      		addq.w #4,%d2
+  71 0090 4FEF 0010 		lea (16,%sp),%sp
+  72               	.L21:
+  73 0094 0C42 000F 		cmp.w #15,%d2
+  74 0098 6FA8      		jble .L6
+  75 009a 4879 0000 		pea .LC4
+  75      0000 
+  76 00a0 4EB9 0000 		jbsr cprintf
+  76      0000 
+  77 00a6 5243      		addq.w #1,%d3
+  78 00a8 588F      		addq.l #4,%sp
+  79 00aa 0C43 0003 		cmp.w #3,%d3
+  80 00ae 6E04      		jbgt .L15
+  81 00b0 3403      		move.w %d3,%d2
+  82 00b2 60E0      		jbra .L21
+  83               	.L15:
+  84 00b4 4CEE 041C 		movm.l -16(%fp),#0x41c
+  84      FFF0 
+  85 00ba 4E5E      		unlk %fp
+  86 00bc 4E75      		rts
+  87               		.size	print_reg_state, .-print_reg_state
+  88               		.section	.rodata.str1.1
+  89               	.LC5:
+  90 0017 5043 2025 		.string	"PC %06lx  SR %04hx  USP %06lx"
+  90      3036 6C78 
+  90      2020 5352 
+  90      2025 3034 
+  90      6878 2020 
+  91               	.LC6:
+  92 0035 2020 5353 		.string	"  SSP %06lx"
+  92      5020 2530 
+  92      366C 7800 
+  93               		.text
+  94               		.align	2
+  95               		.globl	print_state
+  96               		.type	print_state, @function
+68K GAS  fmt_dump.s 			page 3
+
+
+  97               	print_state:
+  98 00be 4E56 0000 		link.w %fp,#0
+  99 00c2 2F0B      		move.l %a3,-(%sp)
+ 100 00c4 2F0A      		move.l %a2,-(%sp)
+ 101 00c6 246E 0008 		move.l 8(%fp),%a2
+ 102 00ca 2F0A      		move.l %a2,-(%sp)
+ 103 00cc 6100 FF32 		jbsr print_reg_state
+ 104 00d0 322A 0044 		move.w 68(%a2),%d1
+ 105 00d4 3001      		move.w %d1,%d0
+ 106 00d6 4840      		swap %d0
+ 107 00d8 302A 0046 		mov.w 70(%a2),%d0
+ 108 00dc 2F00      		move.l %d0,-(%sp)
+ 109 00de 7000      		moveq #0,%d0
+ 110 00e0 302A 004E 		move.w 78(%a2),%d0
+ 111 00e4 2F00      		move.l %d0,-(%sp)
+ 112 00e6 322A 0048 		move.w 72(%a2),%d1
+ 113 00ea 3001      		move.w %d1,%d0
+ 114 00ec 4840      		swap %d0
+ 115 00ee 302A 004A 		mov.w 74(%a2),%d0
+ 116 00f2 2F00      		move.l %d0,-(%sp)
+ 117 00f4 4879 0000 		pea .LC5
+ 117      0000 
+ 118 00fa 47F9 0000 		lea cprintf,%a3
+ 118      0000 
+ 119 0100 4E93      		jbsr (%a3)
+ 120 0102 4FEF 0014 		lea (20,%sp),%sp
+ 121 0106 0C6A 0FFF 		cmp.w #4095,76(%a2)
+ 121      004C 
+ 122 010c 660C      		jbne .L23
+ 123 010e 4879 0000 		pea .LC4
+ 123      0000 
+ 124 0114 4E93      		jbsr (%a3)
+ 125 0116 588F      		addq.l #4,%sp
+ 126 0118 6022      		jbra .L26
+ 127               	.L23:
+ 128 011a 322A 0040 		move.w 64(%a2),%d1
+ 129 011e 3001      		move.w %d1,%d0
+ 130 0120 4840      		swap %d0
+ 131 0122 302A 0042 		mov.w 66(%a2),%d0
+ 132 0126 2F00      		move.l %d0,-(%sp)
+ 133 0128 4879 0000 		pea .LC6
+ 133      0000 
+ 134 012e 4E93      		jbsr (%a3)
+ 135 0130 4879 0000 		pea .LC4
+ 135      0000 
+ 136 0136 4E93      		jbsr (%a3)
+ 137 0138 4FEF 000C 		lea (12,%sp),%sp
+ 138               	.L26:
+ 139 013c 246E FFF8 		move.l -8(%fp),%a2
+ 140 0140 266E FFFC 		move.l -4(%fp),%a3
+ 141 0144 4E5E      		unlk %fp
+ 142 0146 4E75      		rts
+ 143               		.size	print_state, .-print_state
+ 144               		.section	.rodata.str1.1
+ 145               	.LC7:
+ 146 0041 2000      		.string	" "
+ 147               		.text
+68K GAS  fmt_dump.s 			page 4
+
+
+ 148               		.align	2
+ 149               		.globl	mid_space
+ 150               		.type	mid_space, @function
+ 151               	mid_space:
+ 152 0148 4E56 0000 		link.w %fp,#0
+ 153 014c 700F      		moveq #15,%d0
+ 154 014e C0AE 0008 		and.l 8(%fp),%d0
+ 155 0152 7208      		moveq #8,%d1
+ 156 0154 B280      		cmp.l %d0,%d1
+ 157 0156 660E      		jbne .L30
+ 158 0158 4879 0000 		pea .LC7
+ 158      0000 
+ 159 015e 4EB9 0000 		jbsr cprintf
+ 159      0000 
+ 160 0164 588F      		addq.l #4,%sp
+ 161               	.L30:
+ 162 0166 4E5E      		unlk %fp
+ 163 0168 4E75      		rts
+ 164               		.size	mid_space, .-mid_space
+ 165               		.section	.rodata.str1.1
+ 166               	.LC8:
+ 167 0043 2530 366C 		.string	"%06lx: "
+ 167      783A 2000 
+ 168               	.LC9:
+ 169 004b 2025 3038 		.string	" %08lx"
+ 169      6C78 00
+ 170               	.LC10:
+ 171 0052 2025 3034 		.string	" %04hx"
+ 171      6878 00
+ 172               	.LC11:
+ 173 0059 2025 3032 		.string	" %02hx"
+ 173      6878 00
+ 174               	.LC12:
+ 175 0060 2020 2A25 		.string	"  *%s*\n"
+ 175      732A 0A00 
+ 176               		.text
+ 177               		.align	2
+ 178               		.globl	fmt_dump
+ 179               		.type	fmt_dump, @function
+ 180               	fmt_dump:
+ 181 016a 4E56 FFEC 		link.w %fp,#-20
+ 182 016e 48E7 3F38 		movm.l #0x3f38,-(%sp)
+ 183 0172 242E 0008 		move.l 8(%fp),%d2
+ 184 0176 202E 000C 		move.l 12(%fp),%d0
+ 185 017a 2600      		move.l %d0,%d3
+ 186 017c D6AE 0010 		add.l 16(%fp),%d3
+ 187 0180 7202      		moveq #2,%d1
+ 188 0182 B282      		cmp.l %d2,%d1
+ 189 0184 6716      		jbeq .L32
+ 190 0186 123C 0004 		move.b #4,%d1
+ 191 018a B282      		cmp.l %d2,%d1
+ 192 018c 6700 016A 		jbeq .L34
+ 193 0190 2A00      		move.l %d0,%d5
+ 194 0192 2E3C 0000 		move.l #padL.1213+6,%d7
+ 194      0000 
+ 195 0198 7401      		moveq #1,%d2
+ 196 019a 6010      		jbra .L36
+68K GAS  fmt_dump.s 			page 5
+
+
+ 197               	.L32:
+ 198 019c 7AFE      		moveq #-2,%d5
+ 199 019e CA80      		and.l %d0,%d5
+ 200 01a0 5283      		addq.l #1,%d3
+ 201 01a2 70FE      		moveq #-2,%d0
+ 202 01a4 C680      		and.l %d0,%d3
+ 203 01a6 2E3C 0000 		move.l #padL.1213+4,%d7
+ 203      0000 
+ 204               	.L36:
+ 205 01ac 422E FFFF 		clr.b -1(%fp)
+ 206 01b0 72F0      		moveq #-16,%d1
+ 207 01b2 C285      		and.l %d5,%d1
+ 208 01b4 2441      		move.l %d1,%a2
+ 209               	.L37:
+ 210 01b6 41EE FFEF 		lea (-17,%fp),%a0
+ 211               	.L38:
+ 212 01ba 10FC 002E 		move.b #46,(%a0)+
+ 213 01be 200E      		move.l %fp,%d0
+ 214 01c0 5380      		subq.l #1,%d0
+ 215 01c2 B088      		cmp.l %a0,%d0
+ 216 01c4 66F4      		jbne .L38
+ 217 01c6 2F0A      		move.l %a2,-(%sp)
+ 218 01c8 4879 0000 		pea .LC8
+ 218      0000 
+ 219 01ce 4EB9 0000 		jbsr cprintf
+ 219      0000 
+ 220 01d4 49EA 0010 		lea (16,%a2),%a4
+ 221 01d8 4246      		clr.w %d6
+ 222 01da 508F      		addq.l #8,%sp
+ 223 01dc 6034      		jbra .L40
+ 224               	.L41:
+ 225 01de 2F0A      		move.l %a2,-(%sp)
+ 226 01e0 6100 FF66 		jbsr mid_space
+ 227 01e4 2F07      		move.l %d7,-(%sp)
+ 228 01e6 4EB9 0000 		jbsr cprintf
+ 228      0000 
+ 229 01ec 91C8      		sub.l %a0,%a0
+ 230 01ee 508F      		addq.l #8,%sp
+ 231 01f0 600A      		jbra .L42
+ 232               	.L43:
+ 233 01f2 7000      		moveq #0,%d0
+ 234 01f4 3001      		move.w %d1,%d0
+ 235 01f6 1DBC 0020 		move.b #32,-17(%fp,%d0.l)
+ 235      08EF 
+ 236               	.L42:
+ 237 01fc 3008      		move.w %a0,%d0
+ 238 01fe 3206      		move.w %d6,%d1
+ 239 0200 D248      		add.w %a0,%d1
+ 240 0202 5288      		addq.l #1,%a0
+ 241 0204 0280 0000 		and.l #65535,%d0
+ 241      FFFF 
+ 242 020a B480      		cmp.l %d0,%d2
+ 243 020c 6EE4      		jbgt .L43
+ 244 020e D5C2      		add.l %d2,%a2
+ 245 0210 3C01      		move.w %d1,%d6
+ 246               	.L40:
+ 247 0212 BA8A      		cmp.l %a2,%d5
+68K GAS  fmt_dump.s 			page 6
+
+
+ 248 0214 62C8      		jbhi .L41
+ 249 0216 6000 0084 		jbra .L68
+ 250               	.L46:
+ 251 021a 2F0A      		move.l %a2,-(%sp)
+ 252 021c 6100 FF2A 		jbsr mid_space
+ 253 0220 588F      		addq.l #4,%sp
+ 254 0222 7002      		moveq #2,%d0
+ 255 0224 B082      		cmp.l %d2,%d0
+ 256 0226 671A      		jbeq .L49
+ 257 0228 7204      		moveq #4,%d1
+ 258 022a B282      		cmp.l %d2,%d1
+ 259 022c 670A      		jbeq .L50
+ 260 022e 103C 0001 		move.b #1,%d0
+ 261 0232 B082      		cmp.l %d2,%d0
+ 262 0234 662E      		jbne .L47
+ 263 0236 6018      		jbra .L48
+ 264               	.L50:
+ 265 0238 2F12      		move.l (%a2),-(%sp)
+ 266 023a 4879 0000 		pea .LC9
+ 266      0000 
+ 267 0240 601A      		jbra .L71
+ 268               	.L49:
+ 269 0242 7000      		moveq #0,%d0
+ 270 0244 3012      		move.w (%a2),%d0
+ 271 0246 2F00      		move.l %d0,-(%sp)
+ 272 0248 4879 0000 		pea .LC10
+ 272      0000 
+ 273 024e 600C      		jbra .L71
+ 274               	.L48:
+ 275 0250 7000      		moveq #0,%d0
+ 276 0252 1012      		move.b (%a2),%d0
+ 277 0254 2F00      		move.l %d0,-(%sp)
+ 278 0256 4879 0000 		pea .LC11
+ 278      0000 
+ 279               	.L71:
+ 280 025c 4EB9 0000 		jbsr cprintf
+ 280      0000 
+ 281 0262 508F      		addq.l #8,%sp
+ 282               	.L47:
+ 283 0264 7800      		moveq #0,%d4
+ 284 0266 6020      		jbra .L51
+ 285               	.L52:
+ 286 0268 4241      		clr.w %d1
+ 287 026a 1232 0800 		move.b (%a2,%d0.l),%d1
+ 288 026e 7000      		moveq #0,%d0
+ 289 0270 3001      		move.w %d1,%d0
+ 290 0272 307C FFE0 		move.w #-32,%a0
+ 291 0276 D1C0      		add.l %d0,%a0
+ 292 0278 705E      		moveq #94,%d0
+ 293 027a B088      		cmp.l %a0,%d0
+ 294 027c 6508      		jbcs .L53
+ 295 027e 7000      		moveq #0,%d0
+ 296 0280 3009      		move.w %a1,%d0
+ 297 0282 1D81 08EF 		move.b %d1,-17(%fp,%d0.l)
+ 298               	.L53:
+ 299 0286 5284      		addq.l #1,%d4
+ 300               	.L51:
+68K GAS  fmt_dump.s 			page 7
+
+
+ 301 0288 3004      		move.w %d4,%d0
+ 302 028a 3246      		move.w %d6,%a1
+ 303 028c D2C4      		add.w %d4,%a1
+ 304 028e 0280 0000 		and.l #65535,%d0
+ 304      FFFF 
+ 305 0294 B480      		cmp.l %d0,%d2
+ 306 0296 6ED0      		jbgt .L52
+ 307 0298 D5C2      		add.l %d2,%a2
+ 308 029a 3C09      		move.w %a1,%d6
+ 309               	.L68:
+ 310 029c B9CA      		cmp.l %a2,%a4
+ 311 029e 6338      		jbls .L69
+ 312 02a0 B68A      		cmp.l %a2,%d3
+ 313 02a2 6200 FF76 		jbhi .L46
+ 314 02a6 6030      		jbra .L69
+ 315               	.L58:
+ 316 02a8 2F0A      		move.l %a2,-(%sp)
+ 317 02aa 6100 FE9C 		jbsr mid_space
+ 318 02ae 2F07      		move.l %d7,-(%sp)
+ 319 02b0 4E93      		jbsr (%a3)
+ 320 02b2 91C8      		sub.l %a0,%a0
+ 321 02b4 508F      		addq.l #8,%sp
+ 322 02b6 600A      		jbra .L59
+ 323               	.L60:
+ 324 02b8 7000      		moveq #0,%d0
+ 325 02ba 3001      		move.w %d1,%d0
+ 326 02bc 1DBC 0020 		move.b #32,-17(%fp,%d0.l)
+ 326      08EF 
+ 327               	.L59:
+ 328 02c2 3008      		move.w %a0,%d0
+ 329 02c4 3206      		move.w %d6,%d1
+ 330 02c6 D248      		add.w %a0,%d1
+ 331 02c8 5288      		addq.l #1,%a0
+ 332 02ca 0280 0000 		and.l #65535,%d0
+ 332      FFFF 
+ 333 02d0 B480      		cmp.l %d0,%d2
+ 334 02d2 6EE4      		jbgt .L60
+ 335 02d4 D5C2      		add.l %d2,%a2
+ 336 02d6 3C01      		move.w %d1,%d6
+ 337               	.L69:
+ 338 02d8 47F9 0000 		lea cprintf,%a3
+ 338      0000 
+ 339 02de B9CA      		cmp.l %a2,%a4
+ 340 02e0 62C6      		jbhi .L58
+ 341 02e2 486E FFEF 		pea -17(%fp)
+ 342 02e6 4879 0000 		pea .LC12
+ 342      0000 
+ 343 02ec 4E93      		jbsr (%a3)
+ 344 02ee 508F      		addq.l #8,%sp
+ 345 02f0 B68A      		cmp.l %a2,%d3
+ 346 02f2 6318      		jbls .L70
+ 347 02f4 6000 FEC0 		jbra .L37
+ 348               	.L34:
+ 349 02f8 7AFE      		moveq #-2,%d5
+ 350 02fa CA80      		and.l %d0,%d5
+ 351 02fc 5283      		addq.l #1,%d3
+ 352 02fe 72FE      		moveq #-2,%d1
+68K GAS  fmt_dump.s 			page 8
+
+
+ 353 0300 C681      		and.l %d1,%d3
+ 354 0302 2E3C 0000 		move.l #padL.1213,%d7
+ 354      0000 
+ 355 0308 6000 FEA2 		jbra .L36
+ 356               	.L70:
+ 357 030c 4CEE 1CFC 		movm.l -56(%fp),#0x1cfc
+ 357      FFC8 
+ 358 0312 4E5E      		unlk %fp
+ 359 0314 4E75      		rts
+ 360               		.size	fmt_dump, .-fmt_dump
+ 361               		.section	.rodata
+ 362               		.type	padL.1213, @object
+ 363               		.size	padL.1213, 10
+ 364               	padL.1213:
+ 365 0000 2020 2020 		.string	"         "
+ 365      2020 2020 
+ 365      2000 
+ 366               		.ident	"GCC: (GNU) 4.1.1"
+68K GAS  fmt_dump.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 fmt_dump.c
+                            *ABS*:000109a0 CPU
+                            *ABS*:00000001 RETAIL
+          fmt_dump.s:18     .text:00000000 print_reg_state
+          fmt_dump.s:97     .text:000000be print_state
+          fmt_dump.s:151    .text:00000148 mid_space
+          fmt_dump.s:180    .text:0000016a fmt_dump
+          fmt_dump.s:364    .rodata:00000000 padL.1213
+
+UNDEFINED SYMBOLS
+cprintf
